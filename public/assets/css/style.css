@@ -12,11 +12,11 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,Arial,sans-serif}
 html,body{min-height:100%}
 body{
-  background:#2b1403 url("../images/campus.jpg") center/cover fixed no-repeat;
+  background:#2b1403 url("../images/smu-building-1920.webp") center/cover no-repeat;
   color:var(--text);
 }
 body::before{content:'';position:fixed;inset:0;
-  background:linear-gradient(115deg,rgba(38,15,2,.78) 0%,rgba(38,15,2,.34) 46%,rgba(46,17,2,.66) 100%);
+  background:linear-gradient(115deg,rgba(38,15,2,.56) 0%,rgba(38,15,2,.12) 46%,rgba(46,17,2,.42) 100%);
   pointer-events:none;z-index:0}
 body::after{content:'';position:fixed;inset:0;
   background:radial-gradient(900px 500px at 82% 28%,rgba(242,194,48,.14),transparent 60%);

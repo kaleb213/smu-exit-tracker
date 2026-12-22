@@ -130,7 +130,8 @@ final class Question extends Model
     /** Delete is blocked when answers exist (FK RESTRICT — history integrity). */
     public static function hasAnswers(int $id): bool
     {
-        return Database::first('SELECT id FROM session_answers WHERE question_id = ? LIMIT 1', [$id]) !== null;
+        return Database::first('SELECT question_id FROM exam_session_questions WHERE question_id = ? LIMIT 1', [$id]) !== null
+            || Database::first('SELECT id FROM session_answers WHERE question_id = ? LIMIT 1', [$id]) !== null;
     }
 
     public static function delete(int $id): void

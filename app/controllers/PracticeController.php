@@ -81,7 +81,7 @@ final class PracticeController extends Controller
     {
         $this->requireRole('student');
         $sessionId = $this->inputInt('session') ?? 0;
-        if (!ExamSession::belongsToUser($sessionId, Auth::id())) {
+        if (!ExamSession::belongsToUser($sessionId, Auth::id()) || (ExamSession::find($sessionId)['mode'] ?? '') !== 'practice') {
             $this->json(['ok' => false, 'error' => 'forbidden'], 403);
         }
         $q = TrackerService::currentQuestion($sessionId);
@@ -100,7 +100,7 @@ final class PracticeController extends Controller
         if ($sessionId === null || $questionId === null || !in_array($selected, ['A', 'B', 'C', 'D'], true)) {
             $this->json(['ok' => false, 'error' => 'invalid input'], 400);
         }
-        if (!ExamSession::belongsToUser($sessionId, Auth::id())) {
+        if (!ExamSession::belongsToUser($sessionId, Auth::id()) || (ExamSession::find($sessionId)['mode'] ?? '') !== 'practice') {
             $this->json(['ok' => false, 'error' => 'forbidden'], 403);
         }
 
@@ -112,7 +112,7 @@ final class PracticeController extends Controller
     {
         $this->requireRole('student');
         $sessionId = $this->inputInt('session');
-        if ($sessionId !== null && ExamSession::belongsToUser($sessionId, Auth::id())) {
+        if ($sessionId !== null && ExamSession::belongsToUser($sessionId, Auth::id()) && (ExamSession::find($sessionId)['mode'] ?? '') === 'practice') {
             TrackerService::skipCurrent($sessionId);
         }
         $this->json(['ok' => true]);
@@ -124,7 +124,7 @@ final class PracticeController extends Controller
     {
         $this->requireRole('student');
         $sessionId = $this->inputInt('session');
-        if ($sessionId === null || !ExamSession::belongsToUser($sessionId, Auth::id())) {
+        if ($sessionId === null || !ExamSession::belongsToUser($sessionId, Auth::id()) || (ExamSession::find($sessionId)['mode'] ?? '') !== 'practice') {
             $this->redirect('practice/index');
         }
         TrackerService::submit($sessionId, 'practice');

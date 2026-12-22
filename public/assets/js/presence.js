@@ -77,21 +77,9 @@
     }
   });
 
-  // Best-effort offline signal when the tab is closed or navigated away.
-  window.addEventListener('pagehide', function () {
-    const payload = new FormData();
-    payload.append('_csrf', csrf);
-    payload.append('status', 'offline');
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon(endpoint, payload);
-    } else {
-      fetch(endpoint, { method: 'POST', body: payload, credentials: 'same-origin', keepalive: true });
-    }
-  });
-
   setDot('online');
   send('online', true);
   window.setInterval(function () {
     send(currentStatus(), true);
-  }, 30000);
+  }, 120000);
 })();

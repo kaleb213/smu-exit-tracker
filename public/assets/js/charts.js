@@ -1,115 +1,147 @@
-/* charts.js — lightweight canvas charts (zero dependencies, low bandwidth).
-   Data is passed via data-attributes on <canvas> elements. */
-
+/* Responsive, theme-aware charts for the student and instructor dashboards. */
+function chartPalette() {
+  var css = getComputedStyle(document.body);
+  function value(name) { return css.getPropertyValue('--chart-' + name).trim(); }
+  return {
+    text: value('text'), muted: value('muted'), grid: value('grid'),
+    line: value('line'), fill: value('fill'), ring: value('ring'),
+    good: value('good'), mid: value('mid'), low: value('low')
+  };
+}
+function chartScore(value) {
+  var n = Number(value);
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0;
+}
 function prepCanvas(cv) {
   var dpr = window.devicePixelRatio || 1;
-  var w = cv.clientWidth || cv.parentNode.clientWidth || 400;
-  var h = cv.clientHeight || 220;
-  cv.width = w * dpr; cv.height = h * dpr;
+  var w = Math.max(1, cv.clientWidth || cv.parentNode.clientWidth || 400);
+  var h = Math.max(1, cv.clientHeight || 220);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   var g = cv.getContext('2d');
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { g: g, w: w, h: h };
 }
-
-function bandColor(v) { return v >= 75 ? '#6fd598' : (v >= 50 ? '#f2c230' : '#ff7b6b'); }
-
-function drawLine(cv, labels, data) {
-  var p = prepCanvas(cv), g = p.g, W = p.w, H = p.h, pad = { l: 34, r: 10, t: 14, b: 26 };
-  var min = 0, max = 100;
+function drawLine(cv, labels, data, xValues) {
+  var palette = chartPalette(), p = prepCanvas(cv), g = p.g, W = p.w, H = p.h;
+  var pad = { l: 36, r: 14, t: 16, b: 30 };
+  var right = Math.max(pad.l + 1, W - pad.r), bottom = Math.max(pad.t + 1, H - pad.b);
   g.clearRect(0, 0, W, H);
-  g.strokeStyle = 'rgba(255,255,255,.14)'; g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '10px Segoe UI'; g.lineWidth = 1;
-  for (var v = min; v <= max; v += 25) {
-    var y = H - pad.b - (v - min) / (max - min) * (H - pad.t - pad.b);
-    g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke();
-    g.fillText(v, 6, y + 3);
+  g.font = '11px Segoe UI, sans-serif'; g.textAlign = 'left';
+  for (var v = 0; v <= 100; v += 25) {
+    var y = bottom - v / 100 * (bottom - pad.t);
+    g.strokeStyle = palette.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(pad.l, y); g.lineTo(right, y); g.stroke();
+    g.fillStyle = palette.muted; g.fillText(v, 3, y + 4);
   }
-  if (data.length === 0) {
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '12px Segoe UI'; g.textAlign = 'center';
-    g.fillText('No attempts recorded yet', W / 2, H / 2); g.textAlign = 'left'; return;
+  if (!data.length) {
+    g.textAlign = 'center'; g.fillText('No attempts recorded yet', (pad.l + right) / 2, (pad.t + bottom) / 2);
+    return;
   }
-  var xs = data.map(function (d, i) { return pad.l + i * (W - pad.l - pad.r) / Math.max(1, data.length - 1); });
-  var ys = data.map(function (d) { return H - pad.b - (d - min) / (max - min) * (H - pad.t - pad.b); });
+  var useX = xValues.length === data.length && xValues.every(Number.isFinite);
+  var minX = useX ? Math.min.apply(null, xValues) : 0;
+  var maxX = useX ? Math.max.apply(null, xValues) : data.length - 1;
+  var xs = data.map(function (_, i) {
+    var x = useX ? xValues[i] : i;
+    return maxX === minX ? (pad.l + right) / 2 : pad.l + (x - minX) / (maxX - minX) * (right - pad.l);
+  });
+  var ys = data.map(function (d) { return bottom - chartScore(d) / 100 * (bottom - pad.t); });
   if (data.length > 1) {
-    var grd = g.createLinearGradient(0, 0, 0, H);
-    grd.addColorStop(0, 'rgba(255,255,255,.22)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
-    g.beginPath(); g.moveTo(xs[0], H - pad.b);
-    for (var i = 0; i < data.length; i++) g.lineTo(xs[i], ys[i]);
-    g.lineTo(xs[xs.length - 1], H - pad.b); g.closePath(); g.fillStyle = grd; g.fill();
-    g.beginPath();
-    for (var j = 0; j < data.length; j++) { j ? g.lineTo(xs[j], ys[j]) : g.moveTo(xs[j], ys[j]); }
-    g.strokeStyle = '#ffffff'; g.lineWidth = 2.5; g.stroke();
+    var fill = g.createLinearGradient(0, pad.t, 0, bottom);
+    fill.addColorStop(0, palette.fill); fill.addColorStop(1, 'rgba(0,0,0,0)');
+    g.beginPath(); g.moveTo(xs[0], bottom);
+    xs.forEach(function (x, i) { g.lineTo(x, ys[i]); });
+    g.lineTo(xs[xs.length - 1], bottom); g.closePath(); g.fillStyle = fill; g.fill();
+    g.beginPath(); g.moveTo(xs[0], ys[0]);
+    xs.slice(1).forEach(function (x, i) { g.lineTo(x, ys[i + 1]); });
+    g.strokeStyle = palette.line; g.lineWidth = 2.5; g.stroke();
   }
-  for (var k = 0; k < data.length; k++) {
-    g.beginPath(); g.arc(xs[k], ys[k], 4.5, 0, 7);
-    g.fillStyle = '#f2c230'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '9.5px Segoe UI'; g.textAlign = 'center';
-    g.fillText(labels[k], xs[k], H - 8);
-  }
-  g.textAlign = 'left';
+  xs.forEach(function (x, i) {
+    g.beginPath(); g.arc(x, ys[i], 4, 0, Math.PI * 2);
+    g.fillStyle = palette.line; g.fill(); g.strokeStyle = palette.text; g.lineWidth = 1.5; g.stroke();
+  });
+  // Draw only labels that fit, while retaining all values in the accessible label.
+  g.font = '11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillStyle = palette.muted;
+  var lastEdge = -Infinity;
+  xs.forEach(function (x, i) {
+    var label = String(labels[i] || ''), width = g.measureText(label).width;
+    var center = Math.max(width / 2 + 2, Math.min(W - width / 2 - 2, x));
+    if (center - width / 2 >= lastEdge + 7) {
+      g.fillText(label, center, H - 8); lastEdge = center + width / 2;
+    }
+  });
 }
-
+function wrapChartLabel(g, label, width) {
+  var words = String(label).split(/\s+/), lines = [], line = '';
+  words.forEach(function (word) {
+    var next = line ? line + ' ' + word : word;
+    if (line && g.measureText(next).width > width) { lines.push(line); line = word; }
+    else line = next;
+  });
+  if (line) lines.push(line);
+  return lines.length ? lines : [''];
+}
 function drawBar(cv, labels, data) {
-  var p = prepCanvas(cv), g = p.g, W = p.w, H = p.h, pad = { l: 34, r: 10, t: 14, b: 44 };
-  var max = 100; g.clearRect(0, 0, W, H);
-  g.strokeStyle = 'rgba(255,255,255,.14)'; g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '10px Segoe UI';
-  for (var v = 0; v <= max; v += 25) {
-    var y = H - pad.b - v / max * (H - pad.t - pad.b);
-    g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke();
-    g.fillText(v, 6, y + 3);
-  }
-  if (data.length === 0) {
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '12px Segoe UI'; g.textAlign = 'center';
-    g.fillText('No data yet', W / 2, H / 2); g.textAlign = 'left'; return;
-  }
-  var n = data.length, bw = Math.min(60, (W - pad.l - pad.r) / n * 0.5);
-  for (var i = 0; i < n; i++) {
-    var x = pad.l + (i + 0.5) * (W - pad.l - pad.r) / n - bw / 2;
-    var h = data[i] / max * (H - pad.t - pad.b);
-    var y = H - pad.b - h;
-    g.fillStyle = bandColor(data[i]);
-    g.beginPath();
-    if (g.roundRect) { g.roundRect(x, y, bw, h, [5, 5, 0, 0]); g.fill(); } else { g.fillRect(x, y, bw, h); }
-    g.fillStyle = '#ffffff'; g.font = 'bold 10.5px Segoe UI'; g.textAlign = 'center';
-    g.fillText(data[i] + '%', x + bw / 2, y - 5);
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '9.5px Segoe UI';
-    var words = String(labels[i]).split(' ');
-    if (words.length > 1) { g.fillText(words[0], x + bw / 2, H - pad.b + 14); g.fillText(words.slice(1).join(' ').slice(0, 18), x + bw / 2, H - pad.b + 25); }
-    else g.fillText(labels[i], x + bw / 2, H - pad.b + 14);
-  }
-  g.textAlign = 'left';
-}
-
-function drawDonut(cv, pct) {
+  var palette = chartPalette();
+  var width = Math.max(100, cv.clientWidth || cv.parentNode.clientWidth || 400);
+  var measure = cv.getContext('2d'); measure.font = '12px Segoe UI, sans-serif';
+  var rows = labels.map(function (label) { return wrapChartLabel(measure, label, width - 60); });
+  var heights = rows.map(function (lines) { return lines.length * 15 + 23; });
+  cv.style.height = Math.max(180, heights.reduce(function (a, b) { return a + b; }, 28)) + 'px';
   var p = prepCanvas(cv), g = p.g, W = p.w, H = p.h;
-  var cx = W / 2, cy = H / 2, r = Math.min(W, H) / 2 - 12;
-  g.clearRect(0, 0, W, H);
-  g.lineWidth = 16; g.strokeStyle = 'rgba(255,255,255,.20)';
-  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-  var grd = g.createLinearGradient(0, 0, W, H);
-  grd.addColorStop(0, '#ffffff'); grd.addColorStop(1, '#f2c230');
-  g.strokeStyle = grd; g.lineCap = 'round';
-  g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(100, pct)) / 100); g.stroke();
-  g.fillStyle = '#ffffff'; g.font = 'bold 26px Segoe UI'; g.textAlign = 'center';
-  g.fillText(pct + '%', cx, cy + 2);
-  g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '10.5px Segoe UI';
-  g.fillText('readiness', cx, cy + 20);
-  g.textAlign = 'left';
+  g.clearRect(0, 0, W, H); g.font = '12px Segoe UI, sans-serif';
+  if (!data.length) {
+    g.fillStyle = palette.muted; g.textAlign = 'center'; g.fillText('No data yet', W / 2, H / 2); return;
+  }
+  var y = 5, trackWidth = Math.max(1, W - 10);
+  rows.forEach(function (lines, i) {
+    var value = chartScore(data[i]);
+    g.textAlign = 'left'; g.fillStyle = palette.text;
+    lines.forEach(function (line, j) { g.fillText(line, 5, y + 12 + j * 15); });
+    g.textAlign = 'right'; g.fillStyle = palette.muted; g.fillText(value + '%', W - 5, y + 12);
+    var barY = y + lines.length * 15 + 3;
+    g.fillStyle = palette.ring; g.fillRect(5, barY, trackWidth, 8);
+    g.fillStyle = value >= 75 ? palette.good : (value >= 50 ? palette.mid : palette.low);
+    if (value > 0) g.fillRect(5, barY, trackWidth * value / 100, 8);
+    y += heights[i];
+  });
+  g.textAlign = 'left'; g.fillStyle = palette.muted; g.font = '10px Segoe UI, sans-serif';
+  g.fillText('0%', 5, Math.min(H - 3, y + 12));
+  g.textAlign = 'right'; g.fillText('100%', W - 5, Math.min(H - 3, y + 12));
 }
-
+function drawDonut(cv, pct) {
+  var palette = chartPalette(), p = prepCanvas(cv), g = p.g, W = p.w, H = p.h;
+  var cx = W / 2, cy = H / 2, r = Math.max(1, Math.min(W, H) / 2 - 12);
+  pct = chartScore(pct);
+  g.clearRect(0, 0, W, H); g.lineWidth = 16; g.strokeStyle = palette.ring;
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+  if (pct > 0) {
+    g.strokeStyle = palette.line; g.lineCap = 'round';
+    g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct / 100); g.stroke();
+  }
+  g.fillStyle = palette.text; g.font = 'bold 26px Segoe UI, sans-serif'; g.textAlign = 'center';
+  g.fillText(pct + '%', cx, cy + 2);
+  g.fillStyle = palette.muted; g.font = '11px Segoe UI, sans-serif'; g.fillText('readiness', cx, cy + 20);
+}
 function drawAllCharts(root) {
-  root = root || document;
-  root.querySelectorAll('canvas[data-chart]').forEach(function (cv) {
-    var type = cv.getAttribute('data-chart');
-    var labels = [], data = [];
+  (root || document).querySelectorAll('canvas[data-chart]').forEach(function (cv) {
+    var type = cv.getAttribute('data-chart'), labels = [], data = [], xValues = [];
     try {
       labels = JSON.parse(cv.getAttribute('data-labels') || '[]');
       data = JSON.parse(cv.getAttribute('data-data') || '[]');
-    } catch (e) { /* ignore malformed input */ }
-    if (type === 'line') drawLine(cv, labels, data);
+      xValues = JSON.parse(cv.getAttribute('data-x') || '[]');
+    } catch (e) { /* Invalid chart data leaves the empty state visible. */ }
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', type === 'donut'
+      ? 'Readiness: ' + (cv.getAttribute('data-value') || '0') + '%'
+      : 'Chart: ' + (labels.length ? labels.map(function (label, i) { return label + ': ' + data[i] + '%'; }).join(', ') : 'No data yet'));
+    if (type === 'line') drawLine(cv, labels, data, xValues);
     else if (type === 'bar') drawBar(cv, labels, data);
     else if (type === 'donut') drawDonut(cv, Number(cv.getAttribute('data-value') || 0));
   });
 }
-
 document.addEventListener('DOMContentLoaded', function () { drawAllCharts(); });
-window.addEventListener('resize', function () { drawAllCharts(); });
+var chartResizeFrame;
+window.addEventListener('resize', function () {
+  cancelAnimationFrame(chartResizeFrame);
+  chartResizeFrame = requestAnimationFrame(function () { drawAllCharts(); });
+});

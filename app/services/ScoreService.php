@@ -27,7 +27,7 @@ final class ScoreService
     {
         $overall = (float) (Database::first(
             'SELECT COALESCE(AVG(score_percent), 0) AS avg
-             FROM exam_sessions WHERE user_id = ? AND status = "completed"',
+             FROM exam_sessions WHERE user_id = ? AND status IN ("completed","expired")',
             [$userId]
         )['avg'] ?? 0);
 

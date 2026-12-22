@@ -6,6 +6,9 @@
 
   function apply(mode) {
     document.body.classList.toggle('light', mode === 'light');
+    if (typeof drawAllCharts === 'function') {
+      window.requestAnimationFrame(function () { drawAllCharts(); });
+    }
     var btns = document.querySelectorAll('#theme-toggle');
     for (var i = 0; i < btns.length; i++) {
       btns[i].textContent = (mode === 'light') ? '🌙' : '☀️';

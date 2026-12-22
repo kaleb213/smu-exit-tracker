@@ -1,0 +1,117 @@
+/* Shared selection controls. Solid surfaces keep text readable over the campus image. */
+:root {
+  --select-bg: #382a20;
+  --select-text: #fff4df;
+  --select-border: #806747;
+  --select-menu: #30241b;
+  --select-hover: #55412b;
+  --select-active: #f2c230;
+  --select-active-text: #2b1908;
+  --select-focus: #ffdf8a;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23ffdf8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+}
+body.light {
+  --select-bg: #fff8eb;
+  --select-text: #382515;
+  --select-border: #b99b71;
+  --select-menu: #fff9ef;
+  --select-hover: #f0e1c6;
+  --select-active: #f2c230;
+  --select-active-text: #2b1908;
+  --select-focus: #805600;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23644820' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+}
+:root select, :root select.box {
+  color-scheme: dark;
+  background-color: var(--select-bg);
+  color: var(--select-text);
+  border: 1px solid var(--select-border);
+  border-radius: 11px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+body.light select, body.light select.box {
+  color-scheme: light;
+  background-color: var(--select-bg);
+  color: var(--select-text);
+  border-color: var(--select-border);
+}
+:root select:is(:not([size]), [size="1"]):not([multiple]),
+:root select.box:is(:not([size]), [size="1"]):not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 10px 38px 10px 13px;
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 17px;
+}
+:root select option, :root select optgroup,
+body.light select option, body.light select optgroup {
+  background-color: var(--select-menu);
+  color: var(--select-text);
+}
+:root select:focus-visible, :root select.box:focus-visible {
+  outline: 2px solid var(--select-focus);
+  outline-offset: 3px;
+}
+:root select:disabled { cursor: not-allowed; opacity: .65; }
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  :root select:is(:not([size]), [size="1"]):not([multiple]),
+  :root select.box:is(:not([size]), [size="1"]):not([multiple]),
+  select::picker(select) {
+    appearance: base-select;
+  }
+  :root select:is(:not([size]), [size="1"]):not([multiple]),
+  :root select.box:is(:not([size]), [size="1"]):not([multiple]) {
+    background-image: none;
+    padding-right: 13px;
+    gap: 12px;
+  }
+  select::picker-icon {
+    color: var(--select-focus);
+    margin-left: auto;
+  }
+  select:open::picker-icon { rotate: 180deg; }
+  select::picker(select) {
+    background: var(--select-menu);
+    color: var(--select-text);
+    border: 1px solid var(--select-border);
+    border-radius: 14px;
+    padding: 6px;
+    margin-block: 6px;
+    max-height: min(380px, 60vh);
+    overflow: auto;
+    box-shadow: 0 12px 32px rgb(0 0 0 / .28);
+  }
+  :root select option, body.light select option {
+    min-height: 38px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  :root select option:not(:disabled):hover,
+  :root select option:focus-visible {
+    background: var(--select-hover);
+    color: var(--select-text);
+  }
+  :root select option:checked,
+  :root select option:checked:hover {
+    background: var(--select-active);
+    color: var(--select-active-text);
+    font-weight: 700;
+  }
+  select option::checkmark { color: currentColor; margin-right: 8px; }
+  select option:disabled { opacity: .55; }
+}
+@media (forced-colors: active) {
+  :root select:is(:not([size]), [size="1"]):not([multiple]),
+  :root select.box:is(:not([size]), [size="1"]):not([multiple]) {
+    appearance: auto;
+    background-image: none;
+  }
+}

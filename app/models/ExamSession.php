@@ -74,20 +74,9 @@ final class ExamSession extends Model
     }
 
     /** Evaluate unanswered questions as skipped (wrong) and finalise the session. */
-    public static function complete(int $sessionId): array
+    public static function complete(int $sessionId, bool $expired = false): array
     {
         $session = self::find($sessionId);
-
-        // Practice sessions: remaining questions of the topic are recorded as skipped.
-        // Mock sessions (topic_id NULL) record their skipped set in the controller.
-        Database::execute(
-            'INSERT INTO session_answers (session_id, question_id, selected_option, is_correct)
-             SELECT ?, q.id, NULL, 0
-             FROM questions q
-             WHERE q.topic_id = ?
-               AND q.id NOT IN (SELECT question_id FROM session_answers WHERE session_id = ?)',
-            [$sessionId, $session['topic_id'], $sessionId]
-        );
 
         $counts = Database::first(
             'SELECT COUNT(*) AS total,
@@ -102,9 +91,9 @@ final class ExamSession extends Model
 
         Database::execute(
             "UPDATE exam_sessions
-             SET status = 'completed', correct_count = ?, score_percent = ?, submitted_at = " . Database::nowSql() . "
+             SET status = ?, correct_count = ?, score_percent = ?, submitted_at = " . Database::nowSql() . "
              WHERE id = ?",
-            [$correct, $score, $sessionId]
+            [$expired ? 'expired' : 'completed', $correct, $score, $sessionId]
         );
 
         return ['total' => $total, 'correct' => $correct, 'score' => $score];
@@ -154,7 +143,7 @@ final class ExamSession extends Model
     {
         $rows = Database::query(
             'SELECT id, mode, score_percent, submitted_at FROM exam_sessions
-             WHERE user_id = ? AND status = "completed"
+             WHERE user_id = ? AND status IN ("completed","expired")
              ORDER BY submitted_at DESC, id DESC LIMIT ' . max(1, $limit),
             [$userId]
         );
@@ -165,17 +154,21 @@ final class ExamSession extends Model
     public static function topicStatsForUser(int $userId): array
     {
         return Database::query(
-            'SELECT t.id, t.name AS topic, s.name AS subject,
+            'SELECT COALESCE(sq.topic_id, t.id) AS id,
+                    MAX(COALESCE(sq.topic_name, t.name)) AS topic,
+                    MAX(COALESCE(sq.subject_name, s.name)) AS subject,
                     COUNT(*) AS answered,
                     SUM(sa.is_correct = 1) AS correct,
                     ROUND(SUM(sa.is_correct = 1) / COUNT(*) * 100) AS accuracy
              FROM session_answers sa
              JOIN exam_sessions es ON sa.session_id = es.id
-             JOIN questions q ON sa.question_id = q.id
-             JOIN topics t ON q.topic_id = t.id
-             JOIN subjects s ON t.subject_id = s.id
+             LEFT JOIN exam_session_questions sq ON sq.session_id = sa.session_id AND sq.question_id = sa.question_id
+             LEFT JOIN questions q ON sa.question_id = q.id
+             LEFT JOIN topics t ON q.topic_id = t.id
+             LEFT JOIN subjects s ON t.subject_id = s.id
              WHERE es.user_id = ? AND es.status IN ("completed","expired")
-             GROUP BY t.id
+             AND COALESCE(sq.topic_id, t.id) IS NOT NULL
+             GROUP BY COALESCE(sq.topic_id, t.id)
              ORDER BY accuracy ASC',
             [$userId]
         );
@@ -188,7 +181,7 @@ final class ExamSession extends Model
             'SELECT s.name AS subject, AVG(es.score_percent) AS avg_score, COUNT(*) AS attempts
              FROM exam_sessions es
              LEFT JOIN subjects s ON es.subject_id = s.id
-             WHERE es.user_id = ? AND es.status = "completed"
+             WHERE es.user_id = ? AND es.status IN ("completed","expired")
              GROUP BY s.id
              ORDER BY avg_score ASC',
             [$userId]

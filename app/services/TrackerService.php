@@ -1,149 +1,122 @@
 <?php
-
 declare(strict_types=1);
-
 namespace App\Services;
-
+use App\Core\Database;
 use App\Models\ExamSession;
+use App\Models\ExamSessionQuestion;
 use App\Models\Question;
 
-/**
- * Practice Engine + Progress Tracker write-side.
- * Creates sessions, records answers and persists scores
- * (practice session control flow of the design document).
- */
 final class TrackerService
 {
-    /** Start a session and remember the question IDs in the PHP session. */
     public static function startSession(int $userId, string $mode, ?int $subjectId, ?int $topicId, array $questions, ?int $timeLimit): int
     {
-        $sessionId = ExamSession::create($userId, $mode, $subjectId, $topicId, count($questions), $timeLimit);
-        SessionStorage::put('exam', [
-            'session_id'  => $sessionId,
-            'mode'        => $mode,
-            'question_ids' => array_map(fn ($q) => (int) $q['id'], $questions),
-            'position'    => 0,
-        ]);
-        return $sessionId;
+        if (!$questions || !in_array($mode,['practice','mock'],true)) throw new \InvalidArgumentException('Invalid exam');
+        $db=Database::connection();
+        $db->beginTransaction();
+        try {
+            $id=ExamSession::create($userId,$mode,$subjectId,$topicId,count($questions),$timeLimit);
+            foreach ($questions as $position=>$q) {
+                $full=Question::find((int)$q['id']);
+                if (!$full || !$full['is_validated']) throw new \RuntimeException('Question is no longer available');
+                ExamSessionQuestion::save($id,$position,$full);
+            }
+            $db->commit();
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) $db->rollBack();
+            throw $e;
+        }
+        $_SESSION['exam_positions'][$id]=0;
+        return $id;
     }
-
-    /** Fetch the current question (without the answer) for the exam UI. */
-    public static function currentQuestion(int $sessionId): ?array
+    public static function currentQuestion(int $id): ?array
     {
-        $exam = SessionStorage::get('exam');
-        if ($exam === null || (int) $exam['session_id'] !== $sessionId) {
-            return null;
-        }
-        $ids = $exam['question_ids'];
-        $pos = (int) $exam['position'];
-        if ($pos >= count($ids)) {
-            return null; // finished
-        }
-        $q = Question::find((int) $ids[$pos]);
-        if ($q === null) {
-            return null;
-        }
-        // strip the answer before sending to the browser
-        unset($q['correct_option'], $q['explanation']);
+        $pos=(int)($_SESSION['exam_positions'][$id] ?? 0);
+        $q=ExamSessionQuestion::at($id,$pos);
+        if ($q) unset($q['correct_option'],$q['explanation']);
         return $q;
     }
-
-    /** Record one answer and return immediate feedback (Practice Mode). */
-    public static function recordAnswer(int $sessionId, int $questionId, ?string $selected): array
+    public static function recordAnswer(int $id,int $qid,?string $selected): array
     {
-        $q = Question::find($questionId);
-        if ($q === null) {
-            return ['ok' => false];
-        }
-        $correct = $selected !== null && $selected === $q['correct_option'];
-        ExamSession::addAnswer($sessionId, $questionId, $selected, $correct);
-
-        // advance the pointer
-        $exam = SessionStorage::get('exam');
-        if ($exam !== null) {
-            $ids = $exam['question_ids'];
-            $idx = array_search($questionId, array_map('intval', $ids), true);
-            if ($idx !== false && (int) $idx === (int) $exam['position']) {
-                $exam['position'] = min(count($ids), (int) $exam['position'] + 1);
-                SessionStorage::put('exam', $exam);
+        $s=ExamSession::find($id);
+        if (!$s || $s['status']!=='in_progress' || $s['mode']!=='practice'
+            || !in_array($selected,['A','B','C','D'],true)) return ['ok'=>false];
+        $q=ExamSessionQuestion::at($id,(int)($_SESSION['exam_positions'][$id] ?? 0));
+        if (!$q || (int)$q['id']!==$qid) return ['ok'=>false,'error'=>'Question is no longer current.'];
+        $correct=$selected===$q['correct_option'];
+        ExamSession::addAnswer($id,$qid,$selected,$correct);
+        $_SESSION['exam_positions'][$id]=(int)$q['position']+1;
+        return ['ok'=>true,'correct'=>$correct,'correctOption'=>$q['correct_option'],'explanation'=>$q['explanation']];
+    }
+    public static function skipCurrent(int $id): void
+    {
+        $s=ExamSession::find($id);
+        if (!$s || $s['status']!=='in_progress' || $s['mode']!=='practice') return;
+        $q=ExamSessionQuestion::at($id,(int)($_SESSION['exam_positions'][$id] ?? 0));
+        if (!$q) return;
+        ExamSession::addAnswer($id,(int)$q['id'],null,false);
+        $_SESSION['exam_positions'][$id]=(int)$q['position']+1;
+    }
+    public static function deadlinePassed(int $id): bool
+    {
+        $s=ExamSession::find($id);
+        if (!$s || $s['time_limit_minutes']===null) return false;
+        $start=new \DateTimeImmutable($s['started_at'],new \DateTimeZone('UTC'));
+        return time() >= $start->getTimestamp()+(int)$s['time_limit_minutes']*60;
+    }
+    public static function saveMockAnswer(int $id,int $qid,string $selected): bool
+    {
+        if (!in_array($selected,['A','B','C','D'],true)) return false;
+        $db=Database::connection(); $db->beginTransaction();
+        try {
+            self::lockSession($id);
+            $s=ExamSession::find($id);
+            $q=ExamSessionQuestion::find($id,$qid);
+            if (!$s || !$q || $s['mode']!=='mock' || $s['status']!=='in_progress' || self::deadlinePassed($id)) {
+                $db->rollBack(); return false;
             }
-        }
-
-        return [
-            'ok'            => true,
-            'correct'       => $correct,
-            'correctOption' => $q['correct_option'],
-            'explanation'   => $q['explanation'],
-        ];
+            ExamSession::addAnswer($id,$qid,$selected,$selected===$q['correct_option']);
+            $db->commit(); return true;
+        } catch (\Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
     }
-
-    /** Move to the next unanswered question without answering (skip). */
-    public static function skipCurrent(int $sessionId): void
+    private static function lockSession(int $id): void
     {
-        $exam = SessionStorage::get('exam');
-        if ($exam === null || (int) $exam['session_id'] !== $sessionId) {
-            return;
-        }
-        $exam['position'] = min(count($exam['question_ids']), (int) $exam['position'] + 1);
-        SessionStorage::put('exam', $exam);
+        Database::first('SELECT id FROM exam_sessions WHERE id=?'.(DB_DRIVER==='mysql' ? ' FOR UPDATE' : ''),[$id]);
     }
-
-    /** Submit and score the session. Unanswered mock questions = skipped. */
-    public static function submit(int $sessionId, string $mode): array
+    public static function finalizeExpired(?int $userId=null): void
     {
-        if ($mode === 'mock') {
-            // record every question of the mock that was never answered
-            $exam = SessionStorage::get('exam');
-            if ($exam !== null && (int) $exam['session_id'] === $sessionId) {
-                $answered = array_map(fn ($r) => (int) $r, array_column(
-                    \App\Core\Database::query(
-                        'SELECT question_id FROM session_answers WHERE session_id = ?',
-                        [$sessionId]
-                    ),
-                    'question_id'
-                ));
-                foreach ($exam['question_ids'] as $qid) {
-                    if (!in_array((int) $qid, $answered, true)) {
-                        ExamSession::addAnswer($sessionId, (int) $qid, null, false);
-                    }
-                }
+        $sql="SELECT id FROM exam_sessions WHERE mode='mock' AND status='in_progress'";
+        $params=[];
+        if ($userId!==null) { $sql.=' AND user_id=?'; $params[]=$userId; }
+        foreach (Database::query($sql,$params) as $r) {
+            $id=(int)$r['id'];
+            if (self::deadlinePassed($id) && ExamSessionQuestion::at($id,0)) self::submit($id,'mock');
+        }
+    }
+    public static function submit(int $id,string $mode): array
+    {
+        $db=Database::connection();
+        $db->beginTransaction();
+        try {
+            self::lockSession($id);
+            $s=ExamSession::find($id);
+            if (!$s || $s['mode']!==$mode) throw new \InvalidArgumentException('Invalid session');
+            if ($s['status']!=='in_progress') {
+                $db->commit();
+                return ['total'=>(int)$s['total_questions'],'correct'=>(int)$s['correct_count'],'score'=>(float)$s['score_percent']];
             }
+            $questions=ExamSessionQuestion::all($id);
+            if (!$questions) throw new \RuntimeException('This older session has no saved question selection. Start a new session.');
+            foreach ($questions as $q) {
+                $exists=Database::first('SELECT id FROM session_answers WHERE session_id=? AND question_id=?',[$id,$q['id']]);
+                if (!$exists) ExamSession::addAnswer($id,(int)$q['id'],null,false);
+            }
+            $result=ExamSession::complete($id,$mode==='mock' && self::deadlinePassed($id));
+            $db->commit();
+            unset($_SESSION['exam_positions'][$id]);
+            return $result;
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) $db->rollBack();
+            throw $e;
         }
-        $result = ExamSession::complete($sessionId);
-        SessionStorage::forget('exam');
-        return $result;
-    }
-
-    /** Server-side deadline check for timed mock exams. */
-    public static function deadlinePassed(int $sessionId): bool
-    {
-        $s = ExamSession::find($sessionId);
-        if ($s === null || $s['time_limit_minutes'] === null) {
-            return false;
-        }
-        $deadline = strtotime($s['started_at']) + ((int) $s['time_limit_minutes']) * 60;
-        return time() > $deadline;
-    }
-}
-
-/**
- * Small wrapper around the PHP session used to store in-flight exam
- * state (question order, pointer, mock deadline) server-side.
- */
-final class SessionStorage
-{
-    public static function put(string $key, mixed $value): void
-    {
-        $_SESSION['storage'][$key] = $value;
-    }
-
-    public static function get(string $key): mixed
-    {
-        return $_SESSION['storage'][$key] ?? null;
-    }
-
-    public static function forget(string $key): void
-    {
-        unset($_SESSION['storage'][$key]);
     }
 }

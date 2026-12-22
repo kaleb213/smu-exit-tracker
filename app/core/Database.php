@@ -46,6 +46,8 @@ final class Database
             $pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
         }
 
+        if (DB_DRIVER === 'mysql') $pdo->exec("SET time_zone = '+00:00'");
+        if (DB_DRIVER === 'sqlite') $pdo->exec('PRAGMA foreign_keys = ON');
         return self::$connection = $pdo;
     }
 

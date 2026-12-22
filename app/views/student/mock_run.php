@@ -15,7 +15,7 @@ use App\Core\View;
   <span class="pill pill-warn"><?= (int) $minutes ?> MINUTES</span>
 </div>
 
-<form id="mock-form" method="post" action="<?= View::url('mock/submit') ?>">
+<form id="mock-form" data-save-url="<?= View::e(View::url('mock/answer')) ?>" method="post" action="<?= View::url('mock/submit') ?>">
   <input type="hidden" name="_csrf" value="<?= View::e(\App\Core\Session::csrfToken()) ?>">
   <input type="hidden" name="session" value="<?= (int) $sessionId ?>">
 
@@ -38,3 +38,5 @@ use App\Core\View;
     <button class="btn btn-white" type="submit">Submit exam <span>⟶</span></button>
   </div>
 </form>
+
+<p id="mock-save-status" role="status" aria-live="polite"></p>

@@ -20,7 +20,10 @@ final class App
 {
     public function run(): void
     {
-        Session::start();
+        $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $background = str_ends_with(rtrim($uri, '/'), '/profile/presence')
+            || (($_GET['r'] ?? '') === 'profile/presence');
+        Session::start($background);
 
         $route = $this->resolveRoute();
 
@@ -39,8 +42,32 @@ final class App
             $controllerName = $aliases[strtolower($controllerName)];
         }
 
-        $class = 'App\\Controllers\\' . ucfirst(preg_replace('/[^a-z]/i', '', strtolower($controllerName))) . 'Controller';
         $method = strtolower((string) preg_replace('/[^a-z0-9]/i', '', $action));
+        $routes = [
+            'auth' => ['GET'=>['index','login','register'],'POST'=>['dologin','doregister','logout']],
+            'home' => ['GET'=>['index']],
+            'practice' => ['GET'=>['index','question'],'POST'=>['start','answer','skip','submit']],
+            'mockexam' => ['GET'=>['index'],'POST'=>['start','answer','submit']],
+            'progress' => ['GET'=>['dashboard','index','results','history','profile'],
+                'POST'=>['goal','updateprofile','changepassword']],
+            'profile' => ['GET'=>['index'],'POST'=>['uploadphoto','removephoto','deactivateaccount','presence','changepassword']],
+            'reporting' => ['GET'=>['dashboard','students','topics','questions','export'],'POST'=>['review']],
+            'admin' => ['GET'=>['dashboard','users','subjects','topics','config','access'],
+                'POST'=>['createinstructor','deactivate','activate','resetpassword','deleteuser','storesubject',
+                'updatesubject','deletesubject','storetopic','updatetopic','deletetopic','saveconfig',
+                'approveid','removeid','assignsubject']],
+            'questionbank' => ['GET'=>['index','create','edit'],'POST'=>['store','update','delete','togglevalidate']],
+        ];
+        $verb = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        $routeKey = strtolower($controllerName);
+        if (!in_array($method, $routes[$routeKey][$verb] ?? [], true)) {
+            http_response_code(405);
+            header('Allow: GET, POST');
+            echo 'This request method is not allowed for this page.';
+            return;
+        }
+
+        $class = 'App\\Controllers\\' . ucfirst(preg_replace('/[^a-z]/i', '', strtolower($controllerName))) . 'Controller';
 
         try {
             if (!class_exists($class)) {

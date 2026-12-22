@@ -20,15 +20,16 @@ use App\Core\View;
 
 <div class="grid g2" style="margin-top:16px">
   <div class="card">
-    <h3>Class average by subject</h3>
+    <h3>Practice average by subject</h3>
     <canvas data-chart="bar"
       data-labels='<?= View::e(json_encode(array_map(fn ($r) => (string) $r['subject'], $bySubject))) ?>'
       data-data='<?= View::e(json_encode(array_map(fn ($r) => (int) round((float) $r['avg_score']), $bySubject))) ?>'></canvas>
   </div>
   <div class="card">
-    <h3>Weekly trend — class average</h3>
+    <h3>Weekly trend — class average (active weeks)</h3>
     <canvas data-chart="line"
-      data-labels='<?= View::e(json_encode(array_map(fn ($r) => substr((string) $r['yw'], 4) . '/' . substr((string) $r['yw'], 0, 4), $trend))) ?>'
+      data-x='<?= View::e(json_encode(array_map(fn ($r) => strtotime($r['week_start'] . ' UTC'), $trend))) ?>' 
+      data-labels='<?= View::e(json_encode(array_map(fn ($r) => date('d M Y', strtotime($r['week_start'])), $trend))) ?>'
       data-data='<?= View::e(json_encode(array_map(fn ($r) => (int) $r['avg_score'], $trend))) ?>'></canvas>
   </div>
 </div>

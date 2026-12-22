@@ -13,6 +13,7 @@ use App\Models\Result;
 use App\Models\Subject;
 use App\Models\User;
 use App\Services\ScoreService;
+use App\Services\TrackerService;
 use App\Services\UserService;
 
 /**
@@ -26,6 +27,7 @@ final class ProgressController extends Controller
     public function dashboard(): void
     {
         $this->requireRole('student');
+        TrackerService::finalizeExpired(Auth::id());
         $userId = Auth::id();
 
         $attempts     = ExamSession::countForUser($userId);
@@ -64,6 +66,7 @@ final class ProgressController extends Controller
     public function index(): void
     {
         $this->requireRole('student');
+        TrackerService::finalizeExpired(Auth::id());
         $userId = Auth::id();
 
         $this->view('student/progress', [
@@ -101,10 +104,15 @@ final class ProgressController extends Controller
             return;
         }
 
+        if (!in_array($session['status'], ['completed', 'expired'], true)) {
+            ErrorPage::show(403);
+            return;
+        }
+
         $this->view('student/results', [
             'session'  => $session,
             'topics'   => Result::topicBreakdown($sessionId),
-            'review'   => Result::answerReview($sessionId, 100),
+            'review'   => Result::answerReview($sessionId, max(1, (int)$session['total_questions'])),
             'band'     => ScoreService::band((float) $session['score_percent']),
         ]);
     }
@@ -114,6 +122,7 @@ final class ProgressController extends Controller
     public function history(?int $page): void
     {
         $this->requireRole('student');
+        TrackerService::finalizeExpired(Auth::id());
         $page = max(1, $page ?? 1);
         $perPage = PAGINATION_PER_PAGE;
 
@@ -182,12 +191,7 @@ final class ProgressController extends Controller
     {
         $this->requireRole('student');
 
-        $result = UserService::deleteOwnAccount(Auth::id(), (string) ($this->input('password') ?? ''));
-        if (!$result['ok']) {
-            $this->flash('profileError', $result['errors'][0]);
-            $this->redirect('progress/profile');
-        }
-        header('Location: ' . \App\Core\View::url('auth/login'));
-        exit;
+        $this->redirect('profile/index');
+
     }
 }

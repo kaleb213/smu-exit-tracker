@@ -37,3 +37,11 @@ use App\Core\View;
     </table>
   </div>
 </div>
+
+<?php if ($pages > 1): ?>
+<nav class="card" aria-label="Student pages">
+<?php if ($page > 1): ?><a href="<?= View::e(View::url('reporting/students?page='.($page-1))) ?>">Previous</a><?php endif ?>
+<span>Page <?= $page ?> of <?= $pages ?></span>
+<?php if ($page < $pages): ?><a href="<?= View::e(View::url('reporting/students?page='.($page+1))) ?>">Next</a><?php endif ?>
+</nav>
+<?php endif ?>

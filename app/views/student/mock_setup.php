@@ -27,7 +27,7 @@ use App\Core\View;
   </div>
   <div class="card">
     <h3>Why a mock exam?</h3>
-    <p style="font-size:13px;line-height:1.8;color:rgba(255,255,255,.8)">
+    <p style="font-size:13px;line-height:1.8;color:var(--muted)">
       The national exit exam is timed and high-pressure. Practising under the same conditions builds
       pacing skills and reduces exam anxiety. Take one mock exam each week and compare the scores on
       your Progress page — the readiness metric will show whether you are on track.

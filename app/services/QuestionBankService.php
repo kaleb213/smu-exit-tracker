@@ -40,7 +40,7 @@ final class QuestionBankService
     {
         $errors = [];
         $topicId = (int) ($input['topic_id'] ?? 0);
-        if ($topicId <= 0) {
+        if ($topicId <= 0 || Topic::find($topicId) === null) {
             $errors[] = 'Please choose a subject and a topic.';
         }
         if (mb_strlen(trim((string) ($input['question_text'] ?? ''))) < 8) {
@@ -51,6 +51,14 @@ final class QuestionBankService
                 $errors[] = 'All four options (A-D) are required.';
                 break;
             }
+            if (mb_strlen(trim((string) ($input[$opt] ?? ''))) > 500) {
+                $errors[] = 'Each option must be at most 500 characters.';
+                break;
+            }
+        }
+        if (strlen((string) ($input['question_text'] ?? '')) > 65535 ||
+            strlen((string) ($input['explanation'] ?? '')) > 65535) {
+            $errors[] = 'Question text and explanation must each fit within 65,535 bytes.';
         }
         if (!in_array($input['correct_option'] ?? '', ['A', 'B', 'C', 'D'], true)) {
             $errors[] = 'Please select the correct option.';

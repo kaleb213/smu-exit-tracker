@@ -40,7 +40,7 @@ $bandPill = ['green' => 'pill-ok', 'amber' => 'pill-warn', 'red' => 'pill-bad'][
   </div>
   <div class="card">
     <h3>Constructive feedback</h3>
-    <div style="font-size:13px;line-height:1.8;color:rgba(255,255,255,.85)">
+    <div style="font-size:13px;line-height:1.8;color:var(--muted)">
       <?php if ($topics !== []):
         $weakest = $topics[0];
         $strongest = end($topics);
@@ -73,8 +73,8 @@ $bandPill = ['green' => 'pill-ok', 'amber' => 'pill-warn', 'red' => 'pill-bad'][
       </div>
       <p style="font-size:13.5px;font-weight:600;margin:8px 0"><?= View::e($r['question_text']) ?></p>
       <div style="font-size:12.5px;color:var(--muted);line-height:1.7">
-        Your answer: <b style="color:rgba(255,255,255,.85)"><?= $r['selected_option'] !== null ? View::e($r['selected_option']) : '—' ?></b>
-        &nbsp;·&nbsp; Correct answer: <b style="color:#9ff0bf"><?= View::e($r['correct_option']) ?></b><br>
+        Your answer: <b style="color:var(--muted)"><?= $r['selected_option'] !== null ? View::e($r['selected_option']) : '—' ?></b>
+        &nbsp;·&nbsp; Correct answer: <b style="color:var(--ok)"><?= View::e($r['correct_option']) ?></b><br>
         <?= View::e($r['explanation']) ?>
       </div>
     </div>

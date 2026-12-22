@@ -5,7 +5,7 @@
 --  Default accounts (change after first login):
 --    Admin     : ADMIN001  / Admin@123
 --    Instructor: STAFF018  / Staff@123   (Inst. Tilahun Kebede)
---    Students  : SMU/CS/1234, SMU/CS/1207, SMU/CS/1211, SMU/CS/1219
+--    Students  : RCD/0253/2015, RCD/0254/2015, RCD/0255/2015, RCD/0256/2015
 --                password Student@123
 -- ============================================================
 
@@ -46,10 +46,10 @@ INSERT INTO topics (id, subject_id, name) VALUES
 INSERT INTO users (name, id_number, password_hash, role, status) VALUES
  ('System Admin'      ,'ADMIN001'   ,'$2y$10$WAoSgLjeckQxeA9.oru96.iVR3Di0aFsZ9gitJYv2Ypg2c9a99fjK','admin','active'),
  ('Tilahun Kebede'    ,'STAFF018'   ,'$2y$10$V30R7DvOQDvOhdtZBpl01.qgqWe2mgrezS5QSCZekAblHI.by.GHK','instructor','active'),
- ('Kaleb Aklilu'      ,'SMU/CS/1234','$2y$10$IFuyIjq3UOaokgCXiKn7teoe7rFyWDIjVRa6UciYPm10Hd1zJWsja','student','active'),
- ('Edel Wondimeneh'   ,'SMU/CS/1207','$2y$10$IFuyIjq3UOaokgCXiKn7teoe7rFyWDIjVRa6UciYPm10Hd1zJWsja','student','active'),
- ('Fitsum Abrham'     ,'SMU/CS/1211','$2y$10$IFuyIjq3UOaokgCXiKn7teoe7rFyWDIjVRa6UciYPm10Hd1zJWsja','student','active'),
- ('Solomon Dawit'     ,'SMU/CS/1219','$2y$10$IFuyIjq3UOaokgCXiKn7teoe7rFyWDIjVRa6UciYPm10Hd1zJWsja','student','active');
+ ('Kaleb Aklilu'      ,'RCD/0253/2015','$2y$10$IFuyIjq3UOaokgCXiKn7teoe7rFyWDIjVRa6UciYPm10Hd1zJWsja','student','active'),
+ ('Edel Wondimeneh'   ,'RCD/0254/2015','$2y$10$IFuyIjq3UOaokgCXiKn7teoe7rFyWDIjVRa6UciYPm10Hd1zJWsja','student','active'),
+ ('Fitsum Abrham'     ,'RCD/0255/2015','$2y$10$IFuyIjq3UOaokgCXiKn7teoe7rFyWDIjVRa6UciYPm10Hd1zJWsja','student','active'),
+ ('Solomon Dawit'     ,'RCD/0256/2015','$2y$10$IFuyIjq3UOaokgCXiKn7teoe7rFyWDIjVRa6UciYPm10Hd1zJWsja','student','active');
 
 -- ---------- exam configuration ----------
 INSERT INTO settings (setting_key, setting_value) VALUES
@@ -226,3 +226,10 @@ INSERT INTO questions (topic_id, question_text, option_a, option_b, option_c, op
 
 -- ---------- sanity check ----------
 -- Expected: 100 questions across 20 topics, all validated.
+
+-- Demo registration allowlist. Replace with verified university IDs for deployment.
+INSERT INTO approved_students (id_number) VALUES
+ ('RCD/0253/2015'),('RCD/0254/2015'),('RCD/0255/2015'),('RCD/0256/2015'),('RCD/0999/2015');
+-- Demo instructor subject assignments.
+INSERT INTO instructor_subjects (user_id,subject_id)
+ SELECT u.id,s.id FROM users u CROSS JOIN subjects s WHERE u.id_number='STAFF018';

@@ -113,11 +113,54 @@ final class AdminController extends Controller
         if ($id !== null && $id !== Auth::id()) {
             $user = User::find($id);
             if ($user !== null && $user['role'] !== 'admin') {
-                User::delete($id); // cascades their sessions/answers
-                $this->flash('ok', 'User and all related records were removed.');
+                User::updateStatus($id, 'deactivated');
+                $this->flash('ok', 'Account deactivated. Academic history was retained.');
             }
         }
         $this->redirect('admin/users');
+    }
+
+    public function access(): void
+    {
+        $this->requireRole('admin');
+        $this->view('admin/access',[
+            'approved'=>Database::query('SELECT id_number FROM approved_students ORDER BY id_number'),
+            'instructors'=>Database::query("SELECT id,name,id_number FROM users WHERE role='instructor' AND status='active' ORDER BY name"),
+            'subjects'=>Subject::all(),
+            'assignments'=>Database::query('SELECT u.name,s.name AS subject FROM instructor_subjects a JOIN users u ON u.id=a.user_id JOIN subjects s ON s.id=a.subject_id ORDER BY u.name,s.name')
+        ]);
+    }
+    public function approveid(): void
+    {
+        $this->requireRole('admin');
+        $id=(string)$this->input('id_number');
+        if (strlen($id)<4 || strlen($id)>30 || !preg_match('/^[A-Za-z0-9\\/._-]+$/D',$id)) {
+            $this->flash('error','Enter a valid student ID of 4–30 characters.');
+        } elseif (!Database::first('SELECT id_number FROM approved_students WHERE id_number=?',[$id])) {
+            Database::execute('INSERT INTO approved_students (id_number) VALUES (?)',[$id]);
+            $this->flash('ok','Student ID approved.');
+        }
+        $this->redirect('admin/access');
+    }
+    public function removeid(): void
+    {
+        $this->requireRole('admin');
+        Database::execute('DELETE FROM approved_students WHERE id_number=?',[(string)$this->input('id_number')]);
+        $this->flash('ok','ID removed from registration list. Existing accounts are unchanged.');
+        $this->redirect('admin/access');
+    }
+    public function assignsubject(): void
+    {
+        $this->requireRole('admin');
+        $uid=$this->inputInt('user_id') ?? 0; $sid=$this->inputInt('subject_id') ?? 0;
+        $u=User::find($uid);
+        if ($u && $u['role']==='instructor' && $u['status']==='active' && Subject::find($sid)) {
+            Database::execute('DELETE FROM instructor_subjects WHERE user_id=? AND subject_id=?',[$uid,$sid]);
+            if ($this->input('operation')!=='remove')
+                Database::execute('INSERT INTO instructor_subjects (user_id,subject_id) VALUES (?,?)',[$uid,$sid]);
+            $this->flash('ok','Subject assignment updated.');
+        } else $this->flash('error','Choose an active instructor and subject.');
+        $this->redirect('admin/access');
     }
 
     /* ================= SUBJECTS ================= */

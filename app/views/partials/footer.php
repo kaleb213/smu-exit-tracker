@@ -11,10 +11,11 @@ use App\Core\View;
   <?php else: ?>
 </div><!-- /.screen -->
   <?php endif; ?>
-<script src="<?= View::asset('js/charts.js') ?>"></script>
+<script src="<?= View::asset('js/charts.js?v=3') ?>"></script>
 <script src="<?= View::asset('js/ajax.js') ?>"></script>
 <script src="<?= View::asset('js/timer.js') ?>"></script>
-<script src="<?= View::asset('js/theme.js') ?>"></script>
+<script src="<?= View::asset('js/navigation.js') ?>"></script>
+<script src="<?= View::asset('js/theme.js?v=2') ?>"></script>
 <script src="<?= View::asset('js/validation.js') ?>"></script>
 <script src="<?= View::asset('js/presence.js') ?>"></script>
 </body>

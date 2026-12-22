@@ -9,6 +9,7 @@ use App\Core\Controller;
 use App\Core\Session;
 use App\Core\View;
 use App\Models\User;
+use App\Services\UserService;
 
 /** Shared account profile for students, instructors and administrators. */
 final class ProfileController extends Controller
@@ -29,6 +30,15 @@ final class ProfileController extends Controller
             'saved' => Session::pullFlash('profileSaved'),
             'error' => Session::pullFlash('profileError'),
         ]);
+    }
+
+    public function changepassword(): void
+    {
+        $this->requireRole('student','instructor','admin');
+        $r=UserService::changePassword(Auth::id(),(string)$this->input('current_password'),
+            (string)$this->input('new_password'),(string)$this->input('confirm_password'));
+        $this->flash($r['ok'] ? 'profileSaved' : 'profileError',$r['ok'] ? 'Password changed.' : implode(' ',$r['errors']));
+        $this->redirect('profile/index');
     }
 
     public function uploadphoto(): void

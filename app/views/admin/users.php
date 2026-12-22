@@ -20,7 +20,7 @@ use App\Core\Session;
       <label class="lbl">STAFF ID (login credential)</label>
       <input class="box" type="text" name="id_number" placeholder="e.g. STAFF018" required>
       <label class="lbl">PASSWORD (min 8 characters)</label>
-      <input class="box" type="text" name="password" placeholder="e.g. Staff@123" required>
+      <input class="box" type="password" name="password" placeholder="e.g. Staff@123" required>
       <button class="btn btn-primary btn-sm" type="submit" style="margin-top:14px">＋ Create instructor</button>
     </form>
   </div>
@@ -56,7 +56,7 @@ use App\Core\Session;
             <?php if ((int) $u['id'] !== \App\Core\Auth::id() && $u['role'] !== 'admin'): ?>
               <form method="post" action="<?= View::url('admin/resetpassword/' . (int) $u['id']) ?>" style="display:inline">
                 <input type="hidden" name="_csrf" value="<?= View::e(Session::csrfToken()) ?>">
-                <input type="password" name="password" placeholder="new pw" required style="width:110px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;font-size:12px">
+                <input type="password" name="password" placeholder="new pw" required style="width:110px;padding:6px 8px;border-radius:8px;border:1px solid var(--line-readable);background:var(--field);color:var(--text);font-size:12px">
                 <button class="btn btn-ghost btn-sm" type="submit">Reset pw</button>
               </form>
               <?php if ($u['status'] === 'active'): ?>
@@ -70,7 +70,7 @@ use App\Core\Session;
                   <button class="btn btn-ghost btn-sm" type="submit">Activate</button>
                 </form>
               <?php endif; ?>
-              <form method="post" action="<?= View::url('admin/deleteuser/' . (int) $u['id']) ?>" style="display:inline" data-confirm="Permanently delete this user and ALL their attempt records?">
+              <form method="post" action="<?= View::url('admin/deleteuser/' . (int) $u['id']) ?>" style="display:inline" data-confirm="Deactivate this account and retain its academic history?">
                 <input type="hidden" name="_csrf" value="<?= View::e(Session::csrfToken()) ?>">
                 <button class="btn btn-danger btn-sm" type="submit">Delete</button>
               </form>

@@ -1,99 +1,60 @@
 <?php
-
 declare(strict_types=1);
-
 namespace App\Controllers;
-
 use App\Core\Auth;
 use App\Core\Controller;
-use App\Core\ErrorPage;
 use App\Models\ExamSession;
+use App\Models\ExamSessionQuestion;
 use App\Services\QuestionBankService;
 use App\Services\TrackerService;
 
-/**
- * Mock Exam Mode — timed simulation of the national exit exam:
- * configurable question count and duration, deferred feedback,
- * automatic evaluation on submit or timeout.
- */
 final class MockExamController extends Controller
 {
-    /* ---------- start page ---------- */
-
     public function index(): void
     {
         $this->requireRole('student');
-
-        $this->view('student/mock_setup', [
-            'count'  => $this->setting('mock_question_count', 50),
-            'minutes' => $this->setting('mock_time_limit_minutes', 60),
-        ]);
+        $this->view('student/mock_setup',['count'=>$this->setting('mock_question_count',50),
+            'minutes'=>$this->setting('mock_time_limit_minutes',60)]);
     }
-
-    /* ---------- create session and show the exam ---------- */
-
     public function start(): void
     {
         $this->requireRole('student');
-
-        $count   = $this->setting('mock_question_count', 50);
-        $minutes = $this->setting('mock_time_limit_minutes', 60);
-
-        $questions = QuestionBankService::mockSet($count);
-        if ($questions === []) {
-            $this->flash('error', 'The question bank is empty. Ask the administrator to add questions.');
+        $count=$this->setting('mock_question_count',50);
+        $minutes=$this->setting('mock_time_limit_minutes',60);
+        $questions=QuestionBankService::mockSet($count);
+        if (!$questions) {
+            $this->flash('error','The question bank is empty.');
             $this->redirect('mock/index');
         }
-
-        $sessionId = TrackerService::startSession(Auth::id(), 'mock', null, null, $questions, $minutes);
-
-        $this->view('student/mock_run', [
-            'sessionId'   => $sessionId,
-            'questions'   => $questions,
-            'minutes'     => $minutes,
-            'deadlineSec' => $minutes * 60,
-        ]);
+        $id=TrackerService::startSession(Auth::id(),'mock',null,null,$questions,$minutes);
+        $this->view('student/mock_run',['sessionId'=>$id,'questions'=>ExamSessionQuestion::all($id),
+            'minutes'=>$minutes,'deadlineSec'=>$minutes*60]);
     }
-
-    /* ---------- submit (manual or automatic on timeout) ---------- */
-
+    public function answer(): void
+    {
+        $this->requireRole('student');
+        $id=$this->inputInt('session') ?? 0;
+        if (!ExamSession::belongsToUser($id,Auth::id())) $this->json(['ok'=>false],403);
+        $ok=TrackerService::saveMockAnswer($id,$this->inputInt('question') ?? 0,(string)$this->input('selected'));
+        $this->json(['ok'=>$ok],$ok ? 200 : 409);
+    }
     public function submit(): void
     {
         $this->requireRole('student');
-        $sessionId = $this->inputInt('session');
-
-        if ($sessionId === null || !ExamSession::belongsToUser($sessionId, Auth::id())) {
-            $this->redirect('mock/index');
-        }
-
-        $session = ExamSession::find($sessionId);
-        if ($session === null || $session['status'] !== 'in_progress') {
-            // already submitted (double submit / back button)
-            $this->redirect('progress/results/' . $sessionId);
-        }
-
-        // evaluate exactly what was answered; unanswered ones are skipped
-        $answers = $_POST['answers'] ?? [];
-        if (is_array($answers)) {
-            foreach ($answers as $qid => $selected) {
-                $qid = (int) $qid;
-                if (!in_array($selected, ['A', 'B', 'C', 'D'], true)) {
-                    continue;
+        $id=$this->inputInt('session') ?? 0;
+        $s=ExamSession::find($id);
+        if (!$s || (int)$s['user_id']!==Auth::id() || $s['mode']!=='mock') $this->redirect('mock/index');
+        if ($s['status']==='in_progress') {
+            // Accept final form values only while the server deadline has not passed.
+            $answers=$_POST['answers'] ?? [];
+            if (is_array($answers) && !TrackerService::deadlinePassed($id)) {
+                foreach ($answers as $qid=>$selected) {
+                    if (ctype_digit((string)$qid) && is_string($selected))
+                        TrackerService::saveMockAnswer($id,(int)$qid,$selected);
                 }
-                $q = \App\Models\Question::find($qid);
-                if ($q === null) {
-                    continue;
-                }
-                ExamSession::addAnswer($sessionId, $qid, $selected, $selected === $q['correct_option']);
             }
+            TrackerService::submit($id,'mock');
         }
-
-        $result = TrackerService::submit($sessionId, 'mock');
-
-        if (TrackerService::deadlinePassed($sessionId)) {
-            ExamSession::expire($sessionId); // late submission: status expired
-        }
-
-        $this->redirect('progress/results/' . $sessionId);
+        $this->redirect('progress/results/'.$id);
     }
 }

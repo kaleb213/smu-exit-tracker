@@ -16,12 +16,14 @@ namespace App\Core;
  */
 final class Session
 {
-    public static function start(): void
+    public static function start(bool $background = false): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
         session_name('SMU_EXITEXAM_SESS');
+        session_set_cookie_params(['httponly'=>true,'samesite'=>'Lax','path'=>'/',
+            'secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
         session_start();
 
         $timeout = self::timeoutMinutes();
@@ -33,8 +35,9 @@ final class Session
             session_unset();
             session_destroy();
             session_start();
+            $_SESSION['_expired'] = true;
         }
-        $_SESSION['_last_activity'] = time();
+        if (!$background || $last === null) $_SESSION['_last_activity'] = time();
 
         /* ----- rotate CSRF token ----- */
         if (empty($_SESSION['_csrf'])) {

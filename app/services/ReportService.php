@@ -24,7 +24,7 @@ final class ReportService
                 'SELECT COUNT(*) AS c FROM exam_sessions WHERE status IN ("completed","expired")'
             )['c'] ?? 0),
             'class_avg' => (float) (Database::first(
-                'SELECT COALESCE(AVG(score_percent), 0) AS a FROM exam_sessions WHERE status = "completed"'
+                'SELECT COALESCE(AVG(score_percent), 0) AS a FROM exam_sessions WHERE status IN ("completed","expired")'
             )['a'] ?? 0),
             'questions' => (int) (Database::first('SELECT COUNT(*) AS c FROM questions WHERE is_validated = 1')['c'] ?? 0),
         ];
@@ -39,7 +39,7 @@ final class ReportService
                     COUNT(*) AS attempts
              FROM exam_sessions es
              LEFT JOIN subjects s ON es.subject_id = s.id
-             WHERE es.status = "completed" AND es.mode = "practice"
+             WHERE es.status IN ("completed","expired") AND es.mode = "practice"
              GROUP BY s.id
              ORDER BY avg_score ASC'
         );
@@ -54,15 +54,18 @@ final class ReportService
     public static function weakestTopics(int $minAnswers = 3, int $limit = 10): array
     {
         return Database::query(
-            'SELECT t.name AS topic, s.name AS subject,
+            'SELECT MAX(COALESCE(sq.topic_name, t.name)) AS topic,
+                    MAX(COALESCE(sq.subject_name, s.name)) AS subject,
                     COUNT(*) AS answers,
                     ROUND(SUM(sa.is_correct = 1) / COUNT(*) * 100) AS accuracy
              FROM session_answers sa
-             JOIN questions q ON sa.question_id = q.id
-             JOIN topics t ON q.topic_id = t.id
-             JOIN subjects s ON t.subject_id = s.id
+             LEFT JOIN exam_session_questions sq ON sq.session_id = sa.session_id AND sq.question_id = sa.question_id
+             LEFT JOIN questions q ON sa.question_id = q.id
+             LEFT JOIN topics t ON q.topic_id = t.id
+             LEFT JOIN subjects s ON t.subject_id = s.id
              JOIN exam_sessions es ON sa.session_id = es.id AND es.status IN ("completed","expired")
-             GROUP BY t.id
+             AND COALESCE(sq.topic_id, t.id) IS NOT NULL
+             GROUP BY COALESCE(sq.topic_id, t.id)
              HAVING COUNT(*) >= ?
              ORDER BY accuracy ASC
              LIMIT ' . max(1, $limit),
@@ -74,24 +77,24 @@ final class ReportService
     public static function weeklyTrend(): array
     {
         $weekExpr = DB_DRIVER === 'sqlite'
-            ? "CAST(strftime('%Y%W', submitted_at) AS INTEGER)"   // SQLite
-            : 'YEARWEEK(submitted_at, 1)';                        // MySQL
+            ? "date(submitted_at, 'weekday 0', '-6 days')"
+            : 'DATE_SUB(DATE(submitted_at), INTERVAL WEEKDAY(submitted_at) DAY)';
 
         $rows = Database::query(
-            "SELECT $weekExpr AS yw,
+            "SELECT $weekExpr AS week_start,
                     ROUND(AVG(score_percent)) AS avg_score,
                     COUNT(*) AS attempts
              FROM exam_sessions
-             WHERE status = 'completed' AND submitted_at IS NOT NULL
-             GROUP BY yw
-             ORDER BY yw DESC
+             WHERE status IN ('completed','expired') AND submitted_at IS NOT NULL
+             GROUP BY week_start
+             ORDER BY week_start DESC
              LIMIT 6"
         );
         return array_reverse($rows);
     }
 
     /** Per-student performance table (Student Performance page). */
-    public static function studentPerformance(int $limit = 100): array
+    public static function studentPerformance(int $limit = 100, int $offset = 0): array
     {
         return Database::query(
             "SELECT u.id, u.name, u.id_number, u.status,
@@ -103,23 +106,27 @@ final class ReportService
                     ON es.user_id = u.id AND es.status IN ('completed','expired')
              WHERE u.role = 'student'
              GROUP BY u.id
-             ORDER BY avg_score ASC
-             LIMIT " . max(1, $limit)
+             ORDER BY avg_score ASC, u.id ASC
+             LIMIT " . max(1, $limit) . " OFFSET " . max(0, $offset)
         );
     }
 
     /** Weakest subject per student (for the performance table). */
-    public static function weakestSubjectPerStudent(): array
+    public static function weakestSubjectPerStudent(?array $studentIds = null): array
     {
+        if ($studentIds === []) {
+            return [];
+        }
+        $filter = $studentIds === null ? '' : ' AND u.id IN (' . implode(',', array_fill(0, count($studentIds), '?')) . ')';
         $rows = Database::query(
             'SELECT u.id AS user_id, COALESCE(s.name, "Full mock") AS subject,
                     ROUND(AVG(es.score_percent)) AS avg_score
              FROM users u
-             JOIN exam_sessions es ON es.user_id = u.id AND es.status = "completed"
+             JOIN exam_sessions es ON es.user_id = u.id AND es.status IN ("completed","expired")
              LEFT JOIN subjects s ON es.subject_id = s.id
-             WHERE u.role = "student"
+             WHERE u.role = "student"' . $filter . '
              GROUP BY u.id, s.id
-             ORDER BY u.id, avg_score ASC'
+             ORDER BY u.id, avg_score ASC', $studentIds ?? []
         );
         $map = [];
         foreach ($rows as $r) {

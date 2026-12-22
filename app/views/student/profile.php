@@ -39,13 +39,9 @@ use App\Core\View;
       <button class="btn btn-ghost btn-sm" type="submit" style="margin-top:14px">Update password</button>
     </form>
 
-    <h3 style="margin-top:24px">Danger zone</h3>
-    <form method="post" action="<?= View::url('progress/deleteaccount') ?>" data-confirm="This permanently deletes your account and all recorded attempts. Continue?">
-      <input type="hidden" name="_csrf" value="<?= View::e(\App\Core\Session::csrfToken()) ?>">
-      <label class="lbl" style="margin-top:0">CONFIRM WITH PASSWORD TO DELETE ACCOUNT</label>
-      <input class="box" type="password" name="password" required>
-      <button class="btn btn-danger btn-sm" type="submit" style="margin-top:14px">Delete my account</button>
-    </form>
+    <h3 style="margin-top:24px">Account closure</h3>
+    <p>Use My Profile to deactivate your account while retaining your academic history.</p>
+
   </div>
 
   <div class="card">

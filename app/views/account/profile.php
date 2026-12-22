@@ -78,6 +78,14 @@ $photo = (string) ($user['profile_photo'] ?? '');
       <a class="link profile-history-link" href="<?= View::url('progress/profile') ?>">Open account activity, password and results settings →</a>
     <?php endif; ?>
 
+    <form method="post" action="<?= View::url('profile/changepassword') ?>">
+      <input type="hidden" name="_csrf" value="<?= View::e(\App\Core\Session::csrfToken()) ?>">
+      <h3>Change password</h3>
+      <label class="lbl">Current password</label><input class="box" type="password" name="current_password" autocomplete="current-password" required>
+      <label class="lbl">New password</label><input class="box" type="password" name="new_password" autocomplete="new-password" minlength="8" required>
+      <label class="lbl">Confirm password</label><input class="box" type="password" name="confirm_password" autocomplete="new-password" required>
+      <button class="btn btn-primary" type="submit">Change password</button>
+    </form>
     <section class="account-danger-zone" aria-labelledby="account-close-title">
       <span class="profile-eyebrow">ACCOUNT CONTROL</span>
       <h3 id="account-close-title">Delete my account</h3>

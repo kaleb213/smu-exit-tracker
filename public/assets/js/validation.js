@@ -2,20 +2,26 @@
    The server always re-validates: this only improves usability. */
 
 document.addEventListener('DOMContentLoaded', function () {
-  /* registration: password length + match */
+  /* Registration feedback. The server validates the same fields independently. */
   var regForm = document.getElementById('register-form');
   if (regForm) {
-    regForm.addEventListener('submit', function (e) {
-      var pw = regForm.querySelector('[name=password]');
-      var cf = regForm.querySelector('[name=password_confirm]');
-      var errs = [];
-      if (pw.value.length < 8) errs.push('Password must be at least 8 characters.');
-      if (pw.value !== cf.value) errs.push('Passwords do not match.');
-      if (errs.length) {
-        e.preventDefault();
-        var box = document.getElementById('register-errors');
-        box.className = 'auth-errors';
-        box.innerHTML = errs.map(function (x) { return '• ' + x; }).join('<br>');
+    var pw = regForm.querySelector('[name=password]');
+    var cf = regForm.querySelector('[name=password_confirm]');
+    var box = document.getElementById('register-errors');
+    regForm.addEventListener('input', function () {
+      box.hidden = true;
+      box.textContent = '';
+    });
+    regForm.addEventListener('submit', function (event) {
+      var errors = [];
+      if (pw.value.length < pw.minLength) errors.push('Password must be at least ' + pw.minLength + ' characters.');
+      if (pw.value !== cf.value) errors.push('Passwords do not match.');
+      if (errors.length) {
+        event.preventDefault();
+        box.textContent = errors.join(' ');
+        box.hidden = false;
+        box.scrollIntoView({block: 'nearest'});
+        (pw.value.length < pw.minLength ? pw : cf).focus();
       }
     });
   }

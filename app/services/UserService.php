@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Session;
+use App\Core\Database;
 use App\Models\User;
 
 /**
@@ -26,14 +27,17 @@ final class UserService
         if (mb_strlen($name) < 2) {
             $errors[] = 'Please enter your full name.';
         }
-        if (mb_strlen($idNumber) < 4) {
-            $errors[] = 'Please enter a valid Student ID (at least 4 characters).';
+        if (!preg_match('/^[A-Z]{3}\/[0-9]{4}\/[0-9]{4}$/D', $idNumber)) {
+            $errors[] = 'Enter a student ID in the format RCD/0253/2015.';
         }
         if (strlen($password) < MIN_PASSWORD_LENGTH) {
             $errors[] = 'Password must be at least ' . MIN_PASSWORD_LENGTH . ' characters long.';
         }
         if ($password !== $confirm) {
             $errors[] = 'Passwords do not match.';
+        }
+        if ($errors === [] && !Database::first('SELECT id_number FROM approved_students WHERE id_number=?', [$idNumber])) {
+            $errors[] = 'This student ID has not been approved. Contact the administrator.';
         }
         if ($errors === [] && User::idNumberExists($idNumber)) {
             $errors[] = 'This Student ID is already registered. Try signing in instead.';

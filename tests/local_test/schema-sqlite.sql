@@ -87,3 +87,26 @@ CREATE TABLE IF NOT EXISTS settings (
   setting_key   TEXT PRIMARY KEY,
   setting_value TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS exam_session_questions (
+ session_id INTEGER NOT NULL REFERENCES exam_sessions(id) ON DELETE CASCADE,
+ question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE RESTRICT,
+ position INTEGER NOT NULL, topic_id INTEGER NOT NULL,
+ topic_name TEXT NOT NULL, subject_name TEXT NOT NULL, question_text TEXT NOT NULL,
+ option_a TEXT NOT NULL, option_b TEXT NOT NULL, option_c TEXT NOT NULL, option_d TEXT NOT NULL,
+ correct_option TEXT NOT NULL, explanation TEXT NOT NULL,
+ PRIMARY KEY(session_id,question_id), UNIQUE(session_id,position)
+);
+CREATE TABLE IF NOT EXISTS approved_students (id_number TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS instructor_subjects (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+ PRIMARY KEY(user_id,subject_id)
+);
+CREATE TABLE IF NOT EXISTS question_reviews (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+ reviewer_id INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
+ decision TEXT NOT NULL, note TEXT NOT NULL,
+ reviewed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

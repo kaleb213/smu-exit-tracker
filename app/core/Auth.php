@@ -17,6 +17,7 @@ use App\Models\User;
  */
 final class Auth
 {
+    private static ?bool $checked = null;
     public static function attempt(string $idNumber, string $password): bool
     {
         $user = User::findByLogin($idNumber);
@@ -29,6 +30,7 @@ final class Auth
             return false;
         }
 
+        self::$checked = null;
         session_regenerate_id(true); // prevent session fixation
 
         Session::set('user', [
@@ -45,7 +47,15 @@ final class Auth
 
     public static function check(): bool
     {
-        return Session::get('user') !== null;
+        if (self::$checked !== null) return self::$checked;
+        $u=Session::get('user');
+        if (!$u) return self::$checked = false;
+        $row=User::find((int)$u['id']);
+        if (!$row || $row['status'] !== 'active') {
+            Session::forget('user');
+            return self::$checked = false;
+        }
+        return self::$checked = true;
     }
 
     public static function user(): ?array
@@ -69,5 +79,6 @@ final class Auth
             User::updatePresence(self::id(), 'offline');
         }
         Session::destroy();
+        self::$checked = false;
     }
 }

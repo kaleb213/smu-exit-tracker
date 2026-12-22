@@ -3,6 +3,7 @@ use App\Core\View;
 $nav = [
     ['dashboard', 'admin/dashboard', '🛡', 'Dashboard'],
     ['users', 'admin/users', '👥', 'Manage Users'],
+    ['access', 'admin/access', '⚿', 'Registration & Assignments'],
     ['subjects', 'admin/subjects', '🗂', 'Subjects'],
     ['topics', 'admin/topics', '📚', 'Topics'],
     ['questions', 'questionbank/index', '📝', 'Question Bank'],

@@ -42,6 +42,7 @@ if ($active === '') {
             'subjects', 'storesubject', 'updatesubject', 'deletesubject' => 'subjects',
             'topics', 'storetopic', 'updatetopic', 'deletetopic' => 'topics',
             'config', 'examconfig', 'settings' => 'config',
+            'access', 'approveid', 'removeid', 'assignsubject' => 'access',
             default => '',
         },
         'questionbank' => 'questions',
@@ -80,6 +81,10 @@ if (class_exists(Session::class)) {
 <title><?= View::e($title) ?> · <?= View::e(APP_NAME) ?></title>
 <link rel="stylesheet" href="<?= View::asset('css/style.css') ?>">
 <link rel="stylesheet" href="<?= View::asset('css/responsive.css') ?>">
+<link rel="stylesheet" href="<?= View::asset('css/performance.css') ?>">
+<link rel="stylesheet" href="<?= View::asset('css/selects.css') ?>">
+<link rel="stylesheet" href="<?= View::asset('css/register.css?v=2') ?>">
+<link rel="stylesheet" href="<?= View::asset('css/contrast.css') ?>">
 </head>
 <body data-baseurl="<?= View::e(View::base()) ?>"
       data-csrf="<?= View::e(Session::csrfToken()) ?>"
@@ -110,10 +115,10 @@ if (class_exists(Session::class)) {
         <?php endif; ?>
         <span class="avatar-status" data-presence-dot data-status="online" aria-label="Online" title="Online"></span>
       </a>
-      <a class="logout-btn" href="<?= View::url('auth/logout') ?>" title="Sign out" aria-label="Sign out">
+      <form method="post" action="<?= View::url('auth/logout') ?>" style="display:inline"><input type="hidden" name="_csrf" value="<?= View::e(\App\Core\Session::csrfToken()) ?>"><button class="logout-btn" type="submit" title="Sign out" aria-label="Sign out">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/></svg>
         <span>Sign out</span>
-      </a>
+      </button></form>
     </div>
   </div>
   <aside class="sidebar">
