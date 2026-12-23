@@ -3,6 +3,8 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^(?:app|database|docs|scripts|tests|uploads)(?:/|$) - [F,L,NC]
+  RewriteCond %{REQUEST_URI} ^(.*/)(?:index\.php)?$
+  RewriteRule ^(?:index\.php)?$ %1public/ [R=302,L,NE]
   RewriteCond %{REQUEST_URI} !/public/
   RewriteRule (.*) public/$1 [L]
 </IfModule>
