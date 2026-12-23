@@ -93,14 +93,15 @@ html[data-theme="light"] { background: #f0e3cf; color-scheme: light; }
 })();
 </script>
 <title><?= View::e($title) ?> · <?= View::e(APP_NAME) ?></title>
-<link rel="stylesheet" href="<?= View::asset('css/style.css?v=3') ?>">
+<link rel="stylesheet" href="<?= View::asset('css/style.css?v=4') ?>">
 <link rel="stylesheet" href="<?= View::asset('css/responsive.css?v=3') ?>">
-<link rel="stylesheet" href="<?= View::asset('css/performance.css?v=3') ?>">
+<link rel="stylesheet" href="<?= View::asset('css/performance.css?v=4') ?>">
 <link rel="stylesheet" href="<?= View::asset('css/selects.css?v=3') ?>">
 <link rel="stylesheet" href="<?= View::asset('css/register.css?v=3') ?>">
 <link rel="stylesheet" href="<?= View::asset('css/contrast.css?v=3') ?>">
 </head>
-<body data-baseurl="<?= View::e(View::base()) ?>"
+<body class="<?= $bare && $active === 'login' ? 'login-page' : '' ?>"
+      data-baseurl="<?= View::e(View::base()) ?>"
       data-csrf="<?= View::e(Session::csrfToken()) ?>"
       data-presence-url="<?= View::e(View::url('profile/presence')) ?>"
       data-presence-enabled="<?= Auth::check() ? '1' : '0' ?>">
