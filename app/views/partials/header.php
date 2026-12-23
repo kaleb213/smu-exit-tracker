@@ -99,6 +99,9 @@ html[data-theme="light"] { background: #f0e3cf; color-scheme: light; }
 <link rel="stylesheet" href="<?= View::asset('css/selects.css?v=3') ?>">
 <link rel="stylesheet" href="<?= View::asset('css/register.css?v=3') ?>">
 <link rel="stylesheet" href="<?= View::asset('css/contrast.css?v=3') ?>">
+<?php if ($active === 'access'): ?>
+<link rel="stylesheet" href="<?= View::asset('css/access.css?v=1') ?>">
+<?php endif; ?>
 </head>
 <body class="<?= $bare && $active === 'login' ? 'login-page' : '' ?>"
       data-baseurl="<?= View::e(View::base()) ?>"

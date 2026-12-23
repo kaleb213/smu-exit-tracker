@@ -123,11 +123,38 @@ final class AdminController extends Controller
     public function access(): void
     {
         $this->requireRole('admin');
+        $studentSearch=mb_substr((string)$this->input('student_search'),0,100);
+        $assignmentSearch=mb_substr((string)$this->input('assignment_search'),0,100);
+        $perPage=15;
+        $studentWhere=$studentSearch!=='' ? ' WHERE a.id_number LIKE ? OR u.name LIKE ?' : '';
+        $studentParams=$studentSearch!=='' ? ['%'.$studentSearch.'%','%'.$studentSearch.'%'] : [];
+        $studentFrom=" FROM approved_students a LEFT JOIN users u ON u.id_number=a.id_number AND u.role='student'";
+        $studentTotal=(int)(Database::first('SELECT COUNT(*) AS c'.$studentFrom.$studentWhere,$studentParams)['c'] ?? 0);
+        $studentPages=max(1,(int)ceil($studentTotal/$perPage));
+        $studentPage=min($studentPages,max(1,$this->inputInt('student_page',1) ?? 1));
+        $studentOffset=($studentPage-1)*$perPage;
+        $approved=Database::query('SELECT a.id_number,u.name,u.status AS account_status'.$studentFrom.$studentWhere.
+            ' ORDER BY a.id_number LIMIT '.$perPage.' OFFSET '.$studentOffset,$studentParams);
+
+        $assignmentFrom=' FROM instructor_subjects a JOIN users u ON u.id=a.user_id JOIN subjects s ON s.id=a.subject_id';
+        $assignmentWhere=$assignmentSearch!=='' ? ' WHERE u.name LIKE ? OR u.id_number LIKE ? OR s.name LIKE ?' : '';
+        $assignmentParams=$assignmentSearch!=='' ? array_fill(0,3,'%'.$assignmentSearch.'%') : [];
+        $assignmentTotal=(int)(Database::first('SELECT COUNT(*) AS c'.$assignmentFrom.$assignmentWhere,$assignmentParams)['c'] ?? 0);
+        $assignmentPages=max(1,(int)ceil($assignmentTotal/$perPage));
+        $assignmentPage=min($assignmentPages,max(1,$this->inputInt('assignment_page',1) ?? 1));
+        $assignmentOffset=($assignmentPage-1)*$perPage;
+        $assignments=Database::query('SELECT u.id AS user_id,u.name,u.id_number,u.status,s.id AS subject_id,s.name AS subject'.
+            $assignmentFrom.$assignmentWhere.' ORDER BY u.name,s.name LIMIT '.$perPage.' OFFSET '.$assignmentOffset,$assignmentParams);
         $this->view('admin/access',[
-            'approved'=>Database::query('SELECT id_number FROM approved_students ORDER BY id_number'),
+            'active'=>'access','title'=>'Registration & assignments',
+            'approved'=>$approved,
             'instructors'=>Database::query("SELECT id,name,id_number FROM users WHERE role='instructor' AND status='active' ORDER BY name"),
             'subjects'=>Subject::all(),
-            'assignments'=>Database::query('SELECT u.name,s.name AS subject FROM instructor_subjects a JOIN users u ON u.id=a.user_id JOIN subjects s ON s.id=a.subject_id ORDER BY u.name,s.name')
+            'assignments'=>$assignments,
+            'studentSearch'=>$studentSearch,'studentTotal'=>$studentTotal,'studentPage'=>$studentPage,'studentPages'=>$studentPages,
+            'assignmentSearch'=>$assignmentSearch,'assignmentTotal'=>$assignmentTotal,
+            'assignmentPage'=>$assignmentPage,'assignmentPages'=>$assignmentPages,
+            'perPage'=>$perPage
         ]);
     }
     public function approveid(): void
@@ -139,7 +166,7 @@ final class AdminController extends Controller
         } elseif (!Database::first('SELECT id_number FROM approved_students WHERE id_number=?',[$id])) {
             Database::execute('INSERT INTO approved_students (id_number) VALUES (?)',[$id]);
             $this->flash('ok','Student ID approved.');
-        }
+        } else $this->flash('error','This student ID is already approved.');
         $this->redirect('admin/access');
     }
     public function removeid(): void
@@ -154,9 +181,10 @@ final class AdminController extends Controller
         $this->requireRole('admin');
         $uid=$this->inputInt('user_id') ?? 0; $sid=$this->inputInt('subject_id') ?? 0;
         $u=User::find($uid);
-        if ($u && $u['role']==='instructor' && $u['status']==='active' && Subject::find($sid)) {
+        $remove=$this->input('operation')==='remove';
+        if ($u && $u['role']==='instructor' && ($remove || $u['status']==='active') && Subject::find($sid)) {
             Database::execute('DELETE FROM instructor_subjects WHERE user_id=? AND subject_id=?',[$uid,$sid]);
-            if ($this->input('operation')!=='remove')
+            if (!$remove)
                 Database::execute('INSERT INTO instructor_subjects (user_id,subject_id) VALUES (?,?)',[$uid,$sid]);
             $this->flash('ok','Subject assignment updated.');
         } else $this->flash('error','Choose an active instructor and subject.');
