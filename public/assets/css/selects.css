@@ -10,7 +10,7 @@
   --select-focus: #ffdf8a;
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23ffdf8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
 }
-body.light {
+html[data-theme="light"] body {
   --select-bg: #fff8eb;
   --select-text: #382515;
   --select-border: #b99b71;
@@ -33,7 +33,7 @@ body.light {
   line-height: 1.4;
   cursor: pointer;
 }
-body.light select, body.light select.box {
+html[data-theme="light"] body select, html[data-theme="light"] body select.box {
   color-scheme: light;
   background-color: var(--select-bg);
   color: var(--select-text);
@@ -50,7 +50,7 @@ body.light select, body.light select.box {
   background-size: 17px;
 }
 :root select option, :root select optgroup,
-body.light select option, body.light select optgroup {
+html[data-theme="light"] body select option, html[data-theme="light"] body select optgroup {
   background-color: var(--select-menu);
   color: var(--select-text);
 }
@@ -87,7 +87,7 @@ body.light select option, body.light select optgroup {
     overflow: auto;
     box-shadow: 0 12px 32px rgb(0 0 0 / .28);
   }
-  :root select option, body.light select option {
+  :root select option, html[data-theme="light"] body select option {
     min-height: 38px;
     padding: 8px 11px;
     border-radius: 8px;

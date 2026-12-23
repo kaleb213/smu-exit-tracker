@@ -292,7 +292,7 @@ button, input, select, textarea { max-width: 100%; }
     letter-spacing: .1px;
   }
   .logout-btn svg { width: 15px !important; height: 15px !important; flex: 0 0 15px; }
-  body:not(.light) .logout-btn {
+  html:not([data-theme="light"]) body .logout-btn {
     color: #ffe2dc !important;
     background: rgba(255, 105, 87, .13) !important;
     border-color: rgba(255, 160, 143, .32) !important;
@@ -313,7 +313,7 @@ button, input, select, textarea { max-width: 100%; }
   .logout-btn svg { width: 13px !important; height: 13px !important; flex-basis: 13px; }
 }
 
-body.light .logout-btn { color: #8e3026; }
+html[data-theme="light"] body .logout-btn { color: #8e3026; }
 
 
 /* SMU mobile topbar: give account actions their own row so Sign out stays clear. */
@@ -399,7 +399,7 @@ body.light .logout-btn { color: #8e3026; }
     width: 16px !important;
     height: 16px !important;
   }
-  body:not(.light) .topbar .logout-btn {
+  html:not([data-theme="light"]) body .topbar .logout-btn {
     color: #ffe5df !important;
     background: rgba(112, 43, 34, .72) !important;
     border-color: rgba(255, 190, 177, .30) !important;

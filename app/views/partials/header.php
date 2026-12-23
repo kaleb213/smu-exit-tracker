@@ -78,18 +78,35 @@ if (class_exists(Session::class)) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2b1403">
+<style>
+html { background: #2b1403; color-scheme: dark; }
+html[data-theme="light"] { background: #f0e3cf; color-scheme: light; }
+</style>
+<script>
+// Restore the theme before styles or page content can paint.
+(function () {
+  var mode = 'dark';
+  try { if (localStorage.getItem('smu-theme') === 'light') mode = 'light'; } catch (e) {}
+  document.documentElement.dataset.theme = mode;
+  document.querySelector('meta[name="theme-color"]').content = mode === 'light' ? '#f0e3cf' : '#2b1403';
+})();
+</script>
 <title><?= View::e($title) ?> · <?= View::e(APP_NAME) ?></title>
-<link rel="stylesheet" href="<?= View::asset('css/style.css') ?>">
-<link rel="stylesheet" href="<?= View::asset('css/responsive.css') ?>">
-<link rel="stylesheet" href="<?= View::asset('css/performance.css') ?>">
-<link rel="stylesheet" href="<?= View::asset('css/selects.css') ?>">
-<link rel="stylesheet" href="<?= View::asset('css/register.css?v=2') ?>">
-<link rel="stylesheet" href="<?= View::asset('css/contrast.css') ?>">
+<link rel="stylesheet" href="<?= View::asset('css/style.css?v=3') ?>">
+<link rel="stylesheet" href="<?= View::asset('css/responsive.css?v=3') ?>">
+<link rel="stylesheet" href="<?= View::asset('css/performance.css?v=3') ?>">
+<link rel="stylesheet" href="<?= View::asset('css/selects.css?v=3') ?>">
+<link rel="stylesheet" href="<?= View::asset('css/register.css?v=3') ?>">
+<link rel="stylesheet" href="<?= View::asset('css/contrast.css?v=3') ?>">
 </head>
 <body data-baseurl="<?= View::e(View::base()) ?>"
       data-csrf="<?= View::e(Session::csrfToken()) ?>"
       data-presence-url="<?= View::e(View::url('profile/presence')) ?>"
       data-presence-enabled="<?= Auth::check() ? '1' : '0' ?>">
+<script>
+document.body.classList.toggle('light', document.documentElement.dataset.theme === 'light');
+</script>
 <div class="orb orb1"></div><div class="orb orb2"></div>
 
 <?php if ($bare): ?>

@@ -244,62 +244,62 @@ label.lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin
 .theme-btn.float{position:fixed;top:16px;right:18px;z-index:60}
 
 /* ---------- light mode ---------- */
-body.light{--glass:rgba(255,255,255,.60);--glass2:rgba(255,255,255,.82);--gline:rgba(43,20,3,.14);
+html[data-theme="light"] body{--glass:rgba(255,255,255,.60);--glass2:rgba(255,255,255,.82);--gline:rgba(43,20,3,.14);
   --goldsoft:#9a6d00;--text:#241403;--muted:rgba(60,38,12,.68);--dim:rgba(60,38,12,.5)}
-body.light::before{background:linear-gradient(115deg,rgba(255,243,220,.93) 0%,rgba(255,249,238,.74) 46%,rgba(255,240,210,.9) 100%)}
-body.light::after{background:radial-gradient(900px 500px at 82% 28%,rgba(242,194,48,.25),transparent 60%)}
-body.light .orb{background:rgba(242,194,48,.18)}
-body.light .orb2{background:rgba(255,255,255,.55)}
-body.light .badge{background:rgba(255,255,255,.55);border-color:rgba(43,20,3,.2)}
-body.light .feat span{background:rgba(255,255,255,.5);border-color:rgba(43,20,3,.16);color:rgba(43,20,3,.85)}
-body.light .auth-hero p,body.light .auth-foot,body.light .center-link{color:rgba(43,20,3,.7)}
-body.light .auth-panel,body.light .error-card{border-color:rgba(43,20,3,.22);box-shadow:0 24px 70px rgba(120,80,20,.25)}
-body.light .fld input{color:#241403;border-bottom-color:rgba(43,20,3,.4)}
-body.light .fld input::placeholder{color:rgba(43,20,3,.45)}
-body.light .row-rem label{color:rgba(43,20,3,.85)}
-body.light .dash-sep{border-top-color:rgba(43,20,3,.3)}
-body.light .btn-ghost{background:rgba(43,20,3,.06);color:#241403;border-color:rgba(43,20,3,.22)}
-body.light .btn-ghost:hover{background:rgba(43,20,3,.12)}
-body.light .or{color:rgba(43,20,3,.5)}
-body.light .or::before,body.light .or::after{border-top-color:rgba(43,20,3,.28)}
-body.light .hint{background:rgba(255,255,255,.45);border-color:rgba(43,20,3,.22);color:rgba(43,20,3,.75)}
-body.light .auth-errors{color:#a33323;background:rgba(255,123,107,.12)}
-body.light .auth-notice{color:#1c6e40;background:rgba(111,213,152,.14)}
-body.light .flash.ok,body.light .fb-ok{color:#1c6e40}
-body.light .flash.error,body.light .fb-bad{color:#a33323}
-body.light .topbar{background:rgba(255,255,255,.55);border-bottom-color:rgba(43,20,3,.1)}
-body.light .topbar .brand{color:#241403}
-body.light .topbar .user{color:rgba(43,20,3,.85)}
-body.light .sidebar{background:rgba(255,255,255,.5);border-right-color:rgba(43,20,3,.1)}
-body.light .nav-item{color:rgba(43,20,3,.75)}
-body.light .nav-item:hover{background:rgba(43,20,3,.07)}
-body.light .theme-btn{background:rgba(43,20,3,.08);border-color:rgba(43,20,3,.22)}
-body.light th{background:rgba(43,20,3,.06);border-bottom-color:rgba(43,20,3,.12)}
-body.light td{color:rgba(43,20,3,.9);border-bottom-color:rgba(43,20,3,.09)}
-body.light .pill-navy{background:rgba(43,20,3,.08);color:#241403;border-color:rgba(43,20,3,.2)}
-body.light .pill-ok{color:#1c6e40}
-body.light .pill-bad{color:#a33323}
-body.light .bar-row .t{color:rgba(43,20,3,.85)}
-body.light .track,body.light .progress-track{background:rgba(43,20,3,.12)}
-body.light .subj-card{color:#241403}
-body.light .subj-card .ic{background:rgba(43,20,3,.07);border-color:rgba(43,20,3,.14)}
-body.light .opt{background:rgba(255,255,255,.55);border-color:rgba(43,20,3,.2)}
-body.light .opt:hover{border-color:rgba(43,20,3,.45);background:#fff}
-body.light .opt .k{background:rgba(43,20,3,.08)}
-body.light input.box,body.light select.box,body.light textarea.box{background:rgba(255,255,255,.72);
+html[data-theme="light"] body::before{background:linear-gradient(115deg,rgba(255,243,220,.93) 0%,rgba(255,249,238,.74) 46%,rgba(255,240,210,.9) 100%)}
+html[data-theme="light"] body::after{background:radial-gradient(900px 500px at 82% 28%,rgba(242,194,48,.25),transparent 60%)}
+html[data-theme="light"] body .orb{background:rgba(242,194,48,.18)}
+html[data-theme="light"] body .orb2{background:rgba(255,255,255,.55)}
+html[data-theme="light"] body .badge{background:rgba(255,255,255,.55);border-color:rgba(43,20,3,.2)}
+html[data-theme="light"] body .feat span{background:rgba(255,255,255,.5);border-color:rgba(43,20,3,.16);color:rgba(43,20,3,.85)}
+html[data-theme="light"] body .auth-hero p,html[data-theme="light"] body .auth-foot,html[data-theme="light"] body .center-link{color:rgba(43,20,3,.7)}
+html[data-theme="light"] body .auth-panel,html[data-theme="light"] body .error-card{border-color:rgba(43,20,3,.22);box-shadow:0 24px 70px rgba(120,80,20,.25)}
+html[data-theme="light"] body .fld input{color:#241403;border-bottom-color:rgba(43,20,3,.4)}
+html[data-theme="light"] body .fld input::placeholder{color:rgba(43,20,3,.45)}
+html[data-theme="light"] body .row-rem label{color:rgba(43,20,3,.85)}
+html[data-theme="light"] body .dash-sep{border-top-color:rgba(43,20,3,.3)}
+html[data-theme="light"] body .btn-ghost{background:rgba(43,20,3,.06);color:#241403;border-color:rgba(43,20,3,.22)}
+html[data-theme="light"] body .btn-ghost:hover{background:rgba(43,20,3,.12)}
+html[data-theme="light"] body .or{color:rgba(43,20,3,.5)}
+html[data-theme="light"] body .or::before,html[data-theme="light"] body .or::after{border-top-color:rgba(43,20,3,.28)}
+html[data-theme="light"] body .hint{background:rgba(255,255,255,.45);border-color:rgba(43,20,3,.22);color:rgba(43,20,3,.75)}
+html[data-theme="light"] body .auth-errors{color:#a33323;background:rgba(255,123,107,.12)}
+html[data-theme="light"] body .auth-notice{color:#1c6e40;background:rgba(111,213,152,.14)}
+html[data-theme="light"] body .flash.ok,html[data-theme="light"] body .fb-ok{color:#1c6e40}
+html[data-theme="light"] body .flash.error,html[data-theme="light"] body .fb-bad{color:#a33323}
+html[data-theme="light"] body .topbar{background:rgba(255,255,255,.55);border-bottom-color:rgba(43,20,3,.1)}
+html[data-theme="light"] body .topbar .brand{color:#241403}
+html[data-theme="light"] body .topbar .user{color:rgba(43,20,3,.85)}
+html[data-theme="light"] body .sidebar{background:rgba(255,255,255,.5);border-right-color:rgba(43,20,3,.1)}
+html[data-theme="light"] body .nav-item{color:rgba(43,20,3,.75)}
+html[data-theme="light"] body .nav-item:hover{background:rgba(43,20,3,.07)}
+html[data-theme="light"] body .theme-btn{background:rgba(43,20,3,.08);border-color:rgba(43,20,3,.22)}
+html[data-theme="light"] body th{background:rgba(43,20,3,.06);border-bottom-color:rgba(43,20,3,.12)}
+html[data-theme="light"] body td{color:rgba(43,20,3,.9);border-bottom-color:rgba(43,20,3,.09)}
+html[data-theme="light"] body .pill-navy{background:rgba(43,20,3,.08);color:#241403;border-color:rgba(43,20,3,.2)}
+html[data-theme="light"] body .pill-ok{color:#1c6e40}
+html[data-theme="light"] body .pill-bad{color:#a33323}
+html[data-theme="light"] body .bar-row .t{color:rgba(43,20,3,.85)}
+html[data-theme="light"] body .track,html[data-theme="light"] body .progress-track{background:rgba(43,20,3,.12)}
+html[data-theme="light"] body .subj-card{color:#241403}
+html[data-theme="light"] body .subj-card .ic{background:rgba(43,20,3,.07);border-color:rgba(43,20,3,.14)}
+html[data-theme="light"] body .opt{background:rgba(255,255,255,.55);border-color:rgba(43,20,3,.2)}
+html[data-theme="light"] body .opt:hover{border-color:rgba(43,20,3,.45);background:#fff}
+html[data-theme="light"] body .opt .k{background:rgba(43,20,3,.08)}
+html[data-theme="light"] body input.box,html[data-theme="light"] body select.box,html[data-theme="light"] body textarea.box{background:rgba(255,255,255,.72);
   color:#241403;border-color:rgba(43,20,3,.25)}
-body.light .a-del{color:#b23c2c}
-body.light .tag{background:rgba(43,20,3,.08);color:rgba(43,20,3,.85);border-color:rgba(43,20,3,.16)}
-body.light .note{background:rgba(242,194,48,.14);border-color:rgba(242,194,48,.7);color:#7a5200}
-body.light .footer-strip{color:rgba(43,20,3,.5)}
-body.light .pager a{border-color:rgba(43,20,3,.2);color:#9a6d00}
-body.light .pager a:hover{background:rgba(43,20,3,.07)}
-body.light .timer{color:#9a6d00}
-body.light .timer.danger{color:var(--bad)}
+html[data-theme="light"] body .a-del{color:#b23c2c}
+html[data-theme="light"] body .tag{background:rgba(43,20,3,.08);color:rgba(43,20,3,.85);border-color:rgba(43,20,3,.16)}
+html[data-theme="light"] body .note{background:rgba(242,194,48,.14);border-color:rgba(242,194,48,.7);color:#7a5200}
+html[data-theme="light"] body .footer-strip{color:rgba(43,20,3,.5)}
+html[data-theme="light"] body .pager a{border-color:rgba(43,20,3,.2);color:#9a6d00}
+html[data-theme="light"] body .pager a:hover{background:rgba(43,20,3,.07)}
+html[data-theme="light"] body .timer{color:#9a6d00}
+html[data-theme="light"] body .timer.danger{color:var(--bad)}
 
 /* ---------- refined translucent light theme ---------- */
 /* Keep the campus background and the original glass layers visible in light mode. */
-body.light{
+html[data-theme="light"] body{
   --glass:rgba(255,255,255,.22);
   --glass2:rgba(255,255,255,.34);
   --gline:rgba(255,255,255,.42);
@@ -307,35 +307,35 @@ body.light{
   --muted:rgba(36,27,18,.76);
   --dim:rgba(36,27,18,.58);
 }
-body.light::before{
+html[data-theme="light"] body::before{
   background:linear-gradient(115deg,
     rgba(255,248,235,.48) 0%,
     rgba(255,250,242,.30) 48%,
     rgba(255,243,220,.43) 100%);
 }
-body.light::after{
+html[data-theme="light"] body::after{
   background:radial-gradient(900px 500px at 82% 28%,rgba(242,194,48,.16),transparent 60%);
 }
-body.light .auth-panel,
-body.light .error-card,
-body.light .card,
-body.light .subj-card,
-body.light .sidebar,
-body.light .topbar{
+html[data-theme="light"] body .auth-panel,
+html[data-theme="light"] body .error-card,
+html[data-theme="light"] body .card,
+html[data-theme="light"] body .subj-card,
+html[data-theme="light"] body .sidebar,
+html[data-theme="light"] body .topbar{
   background:rgba(255,255,255,.24);
   border-color:rgba(255,255,255,.46);
   -webkit-backdrop-filter:blur(18px) saturate(135%);
   backdrop-filter:blur(18px) saturate(135%);
 }
-body.light .subj-card:hover{background:rgba(255,255,255,.34)}
-body.light .badge,
-body.light .feat span,
-body.light .hint,
-body.light .opt{
+html[data-theme="light"] body .subj-card:hover{background:rgba(255,255,255,.34)}
+html[data-theme="light"] body .badge,
+html[data-theme="light"] body .feat span,
+html[data-theme="light"] body .hint,
+html[data-theme="light"] body .opt{
   background:rgba(255,255,255,.22);
   border-color:rgba(255,255,255,.42);
 }
-body.light .theme-btn{
+html[data-theme="light"] body .theme-btn{
   color:#2b2117;
   background:rgba(255,255,255,.24);
   border:1px solid rgba(255,255,255,.58);
@@ -343,22 +343,22 @@ body.light .theme-btn{
   -webkit-backdrop-filter:blur(14px) saturate(140%);
   backdrop-filter:blur(14px) saturate(140%);
 }
-body.light .theme-btn:hover{
+html[data-theme="light"] body .theme-btn:hover{
   background:rgba(255,255,255,.38);
   border-color:rgba(242,194,48,.72);
   transform:translateY(-1px);
 }
-body.light .topbar .brand,
-body.light .topbar .user,
-body.light .nav-item,
-body.light .auth-hero p,
-body.light .auth-foot,
-body.light .center-link,
-body.light td,
-body.light .bar-row .t{
+html[data-theme="light"] body .topbar .brand,
+html[data-theme="light"] body .topbar .user,
+html[data-theme="light"] body .nav-item,
+html[data-theme="light"] body .auth-hero p,
+html[data-theme="light"] body .auth-foot,
+html[data-theme="light"] body .center-link,
+html[data-theme="light"] body td,
+html[data-theme="light"] body .bar-row .t{
   color:rgba(36,27,18,.88);
 }
-body.light .btn-ghost{background:rgba(255,255,255,.24)}
+html[data-theme="light"] body .btn-ghost{background:rgba(255,255,255,.24)}
 
 
 /* ---------- polished account controls ---------- */
@@ -376,11 +376,11 @@ body.light .btn-ghost{background:rgba(255,255,255,.24)}
   border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.075);transition:background .18s ease,border-color .18s ease,transform .18s ease}
 .logout-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .logout-btn:hover{background:rgba(255,92,92,.16);border-color:rgba(255,130,130,.55);color:#ffd1cd;transform:translateY(-1px)}
-body.light .user-name{color:#302316}
-body.light .user-id{color:rgba(48,35,22,.62)}
-body.light .avatar{border-color:rgba(255,255,255,.9);box-shadow:0 0 0 3px rgba(168,119,15,.12),0 5px 16px rgba(35,24,10,.15)}
-body.light .logout-btn{color:#49371f;background:rgba(255,255,255,.24);border-color:rgba(90,65,30,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-body.light .logout-btn:hover{color:#a83227;background:rgba(255,235,231,.6);border-color:rgba(190,75,60,.35)}
+html[data-theme="light"] body .user-name{color:#302316}
+html[data-theme="light"] body .user-id{color:rgba(48,35,22,.62)}
+html[data-theme="light"] body .avatar{border-color:rgba(255,255,255,.9);box-shadow:0 0 0 3px rgba(168,119,15,.12),0 5px 16px rgba(35,24,10,.15)}
+html[data-theme="light"] body .logout-btn{color:#49371f;background:rgba(255,255,255,.24);border-color:rgba(90,65,30,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html[data-theme="light"] body .logout-btn:hover{color:#a83227;background:rgba(255,235,231,.6);border-color:rgba(190,75,60,.35)}
 @media(max-width:700px){
   .topbar{gap:10px;padding:0 12px}
   .topbar .brand{font-size:12px;gap:8px;max-width:42%;line-height:1.2}
@@ -451,9 +451,9 @@ input, select, textarea, button {
 .profile-security-note p{font-size:11.5px;line-height:1.55;color:var(--muted)}
 .profile-security-icon{display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border-radius:50%;background:rgba(53,208,127,.18);color:#35d07f;font-weight:900}
 .profile-history-link{display:inline-block;margin-top:18px;font-size:12px}
-body.light .profile-photo-stage{background:rgba(255,255,255,.28);border-color:rgba(95,70,35,.13)}
-body.light .profile-detail-row{border-color:rgba(95,70,35,.13)}
-body.light .profile-security-note p{color:#5c5142}
+html[data-theme="light"] body .profile-photo-stage{background:rgba(255,255,255,.28);border-color:rgba(95,70,35,.13)}
+html[data-theme="light"] body .profile-detail-row{border-color:rgba(95,70,35,.13)}
+html[data-theme="light"] body .profile-security-note p{color:#5c5142}
 @media(max-width:850px){.account-profile-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.profile-photo-heading{flex-direction:column}.profile-photo-stage{align-items:center;padding:14px;gap:14px}.profile-photo-large{flex-basis:88px;width:88px;height:88px;font-size:32px}.profile-actions{display:grid;grid-template-columns:1fr}.profile-actions .btn{width:100%}.profile-detail-row{align-items:flex-start;flex-direction:column;gap:5px}.profile-detail-row strong{text-align:left}}
 

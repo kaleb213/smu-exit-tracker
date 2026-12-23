@@ -4,25 +4,25 @@ body::before {
   background:linear-gradient(115deg,rgba(38,15,2,.56),rgba(38,15,2,.12) 46%,rgba(46,17,2,.42)),
     url('../images/smu-building-1920.webp') center/cover no-repeat;
 }
-body.light::before {
+html[data-theme="light"] body::before {
   background:linear-gradient(115deg,rgba(255,243,220,.93),rgba(255,249,238,.74) 46%,rgba(255,240,210,.9)),
     url('../images/smu-building-1920.webp') center/cover no-repeat;
 }
 @media (min-width:1600px) and (min-resolution:1.5dppx) {
-  body::before,body.light::before { background-image:linear-gradient(115deg,rgba(38,15,2,.56),rgba(38,15,2,.12) 46%,rgba(46,17,2,.42)),url('../images/smu-building-3840.webp'); }
-  body.light::before { background-image:linear-gradient(115deg,rgba(255,243,220,.93),rgba(255,249,238,.74) 46%,rgba(255,240,210,.9)),url('../images/smu-building-3840.webp'); }
+  body::before,html[data-theme="light"] body::before { background-image:linear-gradient(115deg,rgba(38,15,2,.56),rgba(38,15,2,.12) 46%,rgba(46,17,2,.42)),url('../images/smu-building-3840.webp'); }
+  html[data-theme="light"] body::before { background-image:linear-gradient(115deg,rgba(255,243,220,.93),rgba(255,249,238,.74) 46%,rgba(255,240,210,.9)),url('../images/smu-building-3840.webp'); }
 }
 @media (max-width:700px) {
   body::before { background-image:linear-gradient(115deg,rgba(38,15,2,.56),rgba(38,15,2,.12) 46%,rgba(46,17,2,.42)),url('../images/smu-building-960.webp'); }
-  body.light::before { background-image:linear-gradient(115deg,rgba(255,243,220,.93),rgba(255,249,238,.74) 46%,rgba(255,240,210,.9)),url('../images/smu-building-960.webp'); }
+  html[data-theme="light"] body::before { background-image:linear-gradient(115deg,rgba(255,243,220,.93),rgba(255,249,238,.74) 46%,rgba(255,240,210,.9)),url('../images/smu-building-960.webp'); }
 }
 *,*::before,*::after { -webkit-backdrop-filter:none!important; backdrop-filter:none!important; }
 .orb,body::after { display:none!important; }
 .auth-panel,.error-card { background:#392b20; }
 .topbar,.sidebar { background:#30251d; }
 .card,.qcard,.subj-card,.exam-top { background:#392d24; }
-body.light .auth-panel,body.light .error-card,body.light .card,body.light .qcard,
-body.light .subj-card,body.light .exam-top,body.light .topbar,body.light .sidebar { background:#f5ebdc; }
+html[data-theme="light"] body .auth-panel,html[data-theme="light"] body .error-card,html[data-theme="light"] body .card,html[data-theme="light"] body .qcard,
+html[data-theme="light"] body .subj-card,html[data-theme="light"] body .exam-top,html[data-theme="light"] body .topbar,html[data-theme="light"] body .sidebar { background:#f5ebdc; }
 .auth-panel,.error-card,.card,.qcard,.subj-card { box-shadow:0 4px 14px rgba(0,0,0,.18); }
 .crest-big,.crest-sm { filter:none; }
 .timer.danger { animation:none; }
