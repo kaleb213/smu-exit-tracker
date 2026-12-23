@@ -26,6 +26,17 @@ $seed = preg_replace('/^USE\s+\w+;\s*$/mi', '', $seed);
 $seed = preg_replace('/^--.*$/m', '', $seed);
 $pdo->exec($seed);
 
+// Translate the MySQL question-bank import for the optional SQLite demo.
+// The bank contains SQL string literals without MySQL backslash escapes.
+$bank = file_get_contents($base . '/database/exit_exam_4800.sql');
+$bank = str_replace(
+    ['SET NAMES utf8mb4;', 'START TRANSACTION;', ') ENGINE=InnoDB;',
+     'INSERT IGNORE INTO', 'DROP TEMPORARY TABLE'],
+    ['', 'BEGIN TRANSACTION;', ');', 'INSERT OR IGNORE INTO', 'DROP TABLE'],
+    $bank
+);
+$pdo->exec($bank);
+
 // report
 echo 'users:     ' . $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() . PHP_EOL;
 echo 'subjects:  ' . $pdo->query('SELECT COUNT(*) FROM subjects')->fetchColumn() . PHP_EOL;

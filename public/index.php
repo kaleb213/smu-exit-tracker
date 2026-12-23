@@ -11,7 +11,8 @@ declare(strict_types=1);
 
 define('BASE_PATH', dirname(__DIR__));
 
-require BASE_PATH . '/app/config/config.php';
+$configFile = BASE_PATH . '/app/config/config.php';
+require is_file($configFile) ? $configFile : BASE_PATH . '/app/config/config.example.php';
 
 /* ---------- autoloader: App\Core\App -> app/core/App.php ----------
    Falls back to a case-insensitive file match so /mock resolves to

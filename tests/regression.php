@@ -5,7 +5,8 @@ $tmp=tempnam(sys_get_temp_dir(),'smu_test_');
 putenv('SMU_DB_DRIVER=sqlite');
 putenv('SMU_SQLITE_PATH='.$tmp);
 define('BASE_PATH',dirname(__DIR__));
-require BASE_PATH.'/app/config/config.php';
+$configFile=BASE_PATH.'/app/config/config.php';
+require is_file($configFile) ? $configFile : BASE_PATH.'/app/config/config.example.php';
 spl_autoload_register(function(string $c): void {
     $parts=explode('\\',$c);
     $map=['Core'=>'core','Models'=>'models','Services'=>'services','Controllers'=>'controllers'];
