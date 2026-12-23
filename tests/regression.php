@@ -28,6 +28,11 @@ try {
     $db->exec(preg_replace('/^--.*$/m','',$seed));
     $user=(int)Database::first("SELECT id FROM users WHERE role='student' LIMIT 1")['id'];
     $topic=(int)Database::first('SELECT topic_id FROM questions GROUP BY topic_id ORDER BY COUNT(*) DESC LIMIT 1')['topic_id'];
+    $subject=(int)Database::first('SELECT subject_id FROM topics WHERE id=?',[$topic])['subject_id'];
+    $other=(int)Database::first('SELECT id FROM subjects WHERE id<>? LIMIT 1',[$subject])['id'];
+    $filtered=\App\Models\Question::paginate($subject,$topic,null,1,10);
+    check($filtered['total']>0 && count($filtered['rows'])>0,'Filter by matching subject and topic');
+    check(\App\Models\Question::paginate($other,$topic,null,1,10)['total']===0,'Reject mismatched subject and topic in query');
     $qs=QuestionBankService::practiceSet($topic,2);
     $id=TrackerService::startSession($user,'practice',null,$topic,$qs,null);
     $q=$qs[0];

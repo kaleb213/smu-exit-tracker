@@ -131,6 +131,11 @@ final class App
         $uri   = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
         if (isset($_GET['r']) && is_string($_GET['r']) && $_GET['r'] !== '') {
+            // Query-string routing still needs the front controller's base path
+            // for stylesheets, scripts, links and form actions under XAMPP.
+            $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+            $front = strrpos($script, '/index.php');
+            View::setBase($front !== false ? substr($script, 0, $front) : '');
             $route = $_GET['r']; // explicit query routing fallback
         } elseif (($pos = strpos($uri, '/index.php')) !== false) {
             // URL embeds the front controller: base = everything before it

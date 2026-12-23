@@ -23,10 +23,20 @@ final class QuestionBankController extends Controller
     {
         $this->requireRole('admin');
         $page = max(1, $page ?? 1);
+        $subjectId = $this->inputInt('subject') ?: null;
+        $topicId = $this->inputInt('topic') ?: null;
+        $topic = $topicId !== null ? Topic::find($topicId) : null;
+        if ($topic === null) {
+            $topicId = null;
+        } elseif ($subjectId === null) {
+            $subjectId = (int) $topic['subject_id'];
+        } elseif ((int) $topic['subject_id'] !== $subjectId) {
+            $topicId = null;
+        }
 
         $data = Question::paginate(
-            $this->inputInt('subject'),
-            $this->inputInt('topic'),
+            $subjectId,
+            $topicId,
             $this->input('search'),
             $page,
             PAGINATION_PER_PAGE
@@ -39,8 +49,8 @@ final class QuestionBankController extends Controller
             'page'      => $page,
             'subjects'  => Subject::all(),
             'topics'    => Topic::allWithSubject(),
-            'subjectId' => $this->inputInt('subject'),
-            'topicId'   => $this->inputInt('topic'),
+            'subjectId' => $subjectId,
+            'topicId'   => $topicId,
             'search'    => $this->input('search'),
         ]);
     }

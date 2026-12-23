@@ -69,7 +69,8 @@ final class Question extends Model
         if ($topicId !== null) {
             $where[] = 'q.topic_id = ?';
             $params[] = $topicId;
-        } elseif ($subjectId !== null) {
+        }
+        if ($subjectId !== null) {
             $where[] = 't.subject_id = ?';
             $params[] = $subjectId;
         }

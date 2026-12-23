@@ -12,23 +12,30 @@ use App\Core\Session;
 </div>
 
 <div class="card">
-  <form method="get" action="<?= View::url('questionbank/index') ?>" class="toolbar" style="margin-bottom:0">
-    <select class="box" name="subject" onchange="window.location='<?= View::url('') ?>?r=questionbank/index&subject='+this.value">
+  <form method="get" action="<?= View::url() ?>" class="toolbar" style="margin-bottom:0" id="question-filters">
+    <input type="hidden" name="r" value="questionbank/index">
+    <label class="visually-hidden" for="filter-subject">Subject</label>
+    <select class="box" name="subject" id="filter-subject">
       <option value="">All subjects</option>
       <?php foreach ($subjects as $s): ?>
         <option value="<?= (int) $s['id'] ?>" <?= $subjectId === (int) $s['id'] ? 'selected' : '' ?>><?= View::e($s['name']) ?></option>
       <?php endforeach; ?>
     </select>
-    <select class="box" name="topic" onchange="window.location='<?= View::url('') ?>?r=questionbank/index&topic='+this.value">
+    <label class="visually-hidden" for="filter-topic">Topic</label>
+    <select class="box" name="topic" id="filter-topic">
       <option value="">All topics</option>
       <?php foreach ($topics as $t): ?>
-        <option value="<?= (int) $t['id'] ?>" <?= $topicId === (int) $t['id'] ? 'selected' : '' ?>><?= View::e($t['subject_name']) ?> › <?= View::e($t['name']) ?></option>
+        <option value="<?= (int) $t['id'] ?>" data-subject="<?= (int) $t['subject_id'] ?>"
+          <?= $subjectId !== null && $subjectId !== (int) $t['subject_id'] ? 'hidden disabled' : '' ?>
+          <?= $topicId === (int) $t['id'] ? 'selected' : '' ?>><?= View::e($t['subject_name']) ?> › <?= View::e($t['name']) ?></option>
       <?php endforeach; ?>
     </select>
     <input class="box" type="text" name="search" placeholder="🔍 Search question text…" value="<?= View::e((string) $search) ?>">
     <button class="btn btn-ghost btn-sm" type="submit">Filter</button>
+    <a class="btn btn-ghost btn-sm" href="<?= View::e(View::url() . '?r=questionbank/index') ?>">Clear filters</a>
   </form>
 </div>
+<script defer src="<?= View::e(View::asset('js/question-filters.js?v=1')) ?>"></script>
 
 <div class="card" style="margin-top:16px">
   <div class="table-wrap">
@@ -62,7 +69,10 @@ use App\Core\Session;
   <div class="pager">
     <?php for ($p = 1; $p <= $pages; $p++): ?>
       <?php if ($p !== $page): ?>
-        <a href="<?= View::url('questionbank/index/' . $p) ?>"><?= $p ?></a>
+        <a href="<?= View::e(View::url() . '?' . http_build_query([
+          'r' => 'questionbank/index/' . $p, 'subject' => $subjectId,
+          'topic' => $topicId, 'search' => $search,
+        ])) ?>"><?= $p ?></a>
       <?php else: ?><span><b><?= $p ?></b></span><?php endif; ?>
     <?php endfor; ?>
   </div>
